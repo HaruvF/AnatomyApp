@@ -212,21 +212,22 @@ button {
   cursor: grabbing;
 }
 
-/* SVG Interactive States */
+/* SVG Interactive States — preserve realistic striations & shading */
 .muscle-group {
   cursor: pointer;
-  transition: opacity 220ms ease, filter 180ms ease;
+  transition: opacity 180ms ease;
 }
 
 .muscle-group.muscle-hover .muscle-belly {
   stroke: #fef08a;
-  stroke-width: 1.5;
+  stroke-width: 1.55;
+  filter: brightness(1.08);
 }
 
 .muscle-group.muscle-selected .muscle-belly {
-  fill: url(#muscle-active);
-  stroke: #fef3c7;
-  stroke-width: 1.65;
+  stroke: #fbbf24;
+  stroke-width: 1.85;
+  filter: brightness(1.16) saturate(1.12);
 }
 
 .muscle-group.muscle-selected {
@@ -234,36 +235,50 @@ button {
 }
 
 .muscle-group.muscle-stack-peer .muscle-belly {
-  stroke: #fde68a;
+  stroke: rgba(254, 243, 199, 0.52);
   stroke-width: 0.95;
 }
 
 .muscle-group.muscle-ghost .muscle-belly {
   stroke: var(--text);
-  stroke-width: 0.7;
-  stroke-dasharray: 4 3;
+  stroke-width: 0.65;
+  stroke-dasharray: 3.5 3;
 }
 
 .muscle-group.muscle-quiz-target .muscle-belly {
-  fill: url(#muscle-quiz);
-  stroke: #e0f2fe;
-  stroke-width: 1.75;
+  stroke: #38bdf8;
+  stroke-width: 2.0;
+  filter: brightness(1.18) saturate(1.1);
 }
 
 .muscle-group.muscle-quiz-target {
   filter: url(#glow-quiz);
 }
 
-@keyframes pulseRing {
-  0% { transform: scale(1); opacity: 0.95; }
-  70% { transform: scale(2.8); opacity: 0; }
-  100% { transform: scale(2.8); opacity: 0; }
+.labels-toggle-btn {
+  border-left: 1px solid var(--border);
+  border-radius: 0 999px 999px 0;
+  padding-left: 11px;
 }
 
-.quiz-pulse-ring {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pulseRing 1.6s ease-out infinite;
+.labels-toggle-btn.is-active {
+  background: var(--quiz-soft);
+  color: var(--quiz);
+}
+
+.badge-nf {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.42);
+  background: rgba(52, 211, 153, 0.14);
+}
+[data-theme="light"] .badge-nf {
+  color: #047857;
+}
+
+.attr-chip.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  text-decoration: line-through;
 }
 
 /* ── Region Quick-Zoom Strip ────────────────────────────────── */

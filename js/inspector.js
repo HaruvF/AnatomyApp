@@ -36,7 +36,7 @@ window.Anatoma = window.Anatoma || {};
 
       containerEl.innerHTML =
         '<div class="inspector-search-wrap">' +
-          '<input id="muscle-search-input" class="search-input" type="search" placeholder="Search 81 muscles, nerves, pes anserinus…" value="' + esc(currentQuery) + '" autocomplete="off"/>' +
+          '<input id="muscle-search-input" class="search-input" type="search" placeholder="Search ' + totalCount + ' muscles, face, nerves…" value="' + esc(currentQuery) + '" autocomplete="off"/>' +
           '<div id="search-results" class="search-results hidden"></div>' +
         '</div>' +
         '<div class="welcome-card">' +
@@ -152,28 +152,22 @@ window.Anatoma = window.Anatoma || {};
         return;
       }
       const peelEnabled = opts ? Boolean(opts.peelEnabled) : true;
+      const isNameFuncOnly = muscle.fieldsMode === 'name-function';
       const sourceBadge = muscle.source === 'pdf'
         ? '<span class="badge badge-pdf">Muscles 2 PDF</span>'
         : '<span class="badge badge-ref">Reference Plate</span>';
+      const modeBadge = isNameFuncOnly
+        ? '<span class="badge badge-nf">Name &amp; Function Only</span>'
+        : '';
 
-      containerEl.innerHTML =
-        '<div class="inspector-search-wrap">' +
-          '<input id="muscle-search-input" class="search-input" type="search" placeholder="Search 81 muscles, nerves, pes anserinus…" value="' + esc(currentQuery) + '" autocomplete="off"/>' +
-          '<div id="search-results" class="search-results hidden"></div>' +
-        '</div>' +
-        '<article class="muscle-card">' +
-          '<div class="muscle-card-top">' +
-            '<button type="button" class="back-link-btn" id="back-overview-btn">← All Regions</button>' +
-            '<button type="button" class="focus-muscle-btn" id="focus-muscle-btn">Zoom Here</button>' +
-          '</div>' +
-          '<h2 class="muscle-name">' + esc(muscle.name) + '</h2>' +
-          '<div class="badge-row">' +
-            '<span class="badge badge-depth depth-' + esc(muscle.layer) + '">' + esc(layerLabel(muscle.layer)) + '</span>' +
-            '<span class="badge badge-comp">' + esc(muscle.compartment) + '</span>' +
-            (muscle.group && muscle.group !== muscle.compartment ? '<span class="badge badge-group">' + esc(muscle.group) + '</span>' : '') +
-            sourceBadge +
-          '</div>' +
-          '<div class="oinf-grid">' +
+      const detailsHtml = isNameFuncOnly
+        ? '<div class="oinf-grid">' +
+            '<div class="oinf-box oinf-func">' +
+              '<div class="oinf-label">Function</div>' +
+              '<div class="oinf-value">' + esc(muscle.function) + '</div>' +
+            '</div>' +
+          '</div>'
+        : '<div class="oinf-grid">' +
             '<div class="oinf-box">' +
               '<div class="oinf-label">Origin</div>' +
               '<div class="oinf-value">' + esc(muscle.origin) + '</div>' +
@@ -193,7 +187,27 @@ window.Anatoma = window.Anatoma || {};
           '</div>' +
           (muscle.clinicalNote
             ? '<div class="clinical-note"><span class="clinical-label">Study Pearl</span>' + esc(muscle.clinicalNote) + '</div>'
-            : '') +
+            : '');
+
+      containerEl.innerHTML =
+        '<div class="inspector-search-wrap">' +
+          '<input id="muscle-search-input" class="search-input" type="search" placeholder="Search ' + A.MUSCLES.length + ' muscles, face, nerves…" value="' + esc(currentQuery) + '" autocomplete="off"/>' +
+          '<div id="search-results" class="search-results hidden"></div>' +
+        '</div>' +
+        '<article class="muscle-card">' +
+          '<div class="muscle-card-top">' +
+            '<button type="button" class="back-link-btn" id="back-overview-btn">← All Regions</button>' +
+            '<button type="button" class="focus-muscle-btn" id="focus-muscle-btn">Zoom Here</button>' +
+          '</div>' +
+          '<h2 class="muscle-name">' + esc(muscle.name) + '</h2>' +
+          '<div class="badge-row">' +
+            '<span class="badge badge-depth depth-' + esc(muscle.layer) + '">' + esc(layerLabel(muscle.layer)) + '</span>' +
+            '<span class="badge badge-comp">' + esc(muscle.compartment) + '</span>' +
+            (muscle.group && muscle.group !== muscle.compartment ? '<span class="badge badge-group">' + esc(muscle.group) + '</span>' : '') +
+            modeBadge +
+            sourceBadge +
+          '</div>' +
+          detailsHtml +
         '</article>' +
         renderStackExplorer(muscle, peelEnabled);
 

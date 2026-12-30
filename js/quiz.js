@@ -77,24 +77,30 @@ window.Anatoma = window.Anatoma || {};
       return A.MUSCLE_BY_ID[chosen];
     }
 
-    function pickAttribute(muscleId) {
-      if (enabledAttrs.length === 1) {
-        lastAttribute = enabledAttrs[0];
+    function pickAttribute(muscle) {
+      const isNameFuncOnly = muscle.fieldsMode === 'name-function';
+      const allowedAttrs = isNameFuncOnly
+        ? enabledAttrs.filter(function (a) { return a === 'name' || a === 'function'; })
+        : enabledAttrs;
+      const effectivePool = allowedAttrs.length ? allowedAttrs : ['name', 'function'];
+
+      if (effectivePool.length === 1) {
+        lastAttribute = effectivePool[0];
         return lastAttribute;
       }
-      if (!askedByMuscle[muscleId]) askedByMuscle[muscleId] = [];
-      const asked = askedByMuscle[muscleId];
+      if (!askedByMuscle[muscle.id]) askedByMuscle[muscle.id] = [];
+      const asked = askedByMuscle[muscle.id];
 
       // 1. Exclude lastAttribute so consecutive questions always ask something different
-      const nonRepeat = enabledAttrs.filter(function (a) { return a !== lastAttribute; });
+      const nonRepeat = effectivePool.filter(function (a) { return a !== lastAttribute; });
       // 2. Prefer attributes not yet asked for this specific muscle
       const freshForMuscle = nonRepeat.filter(function (a) { return asked.indexOf(a) === -1; });
-      const candidates = freshForMuscle.length ? freshForMuscle : nonRepeat;
+      const candidates = freshForMuscle.length ? freshForMuscle : (nonRepeat.length ? nonRepeat : effectivePool);
       const chosen = candidates[Math.floor(Math.random() * candidates.length)];
 
       asked.push(chosen);
-      if (asked.length >= enabledAttrs.length) {
-        askedByMuscle[muscleId] = [chosen];
+      if (asked.length >= effectivePool.length) {
+        askedByMuscle[muscle.id] = [chosen];
       }
       lastAttribute = chosen;
       return chosen;
@@ -137,7 +143,7 @@ window.Anatoma = window.Anatoma || {};
 
     function nextQuestion() {
       const muscle = pickMuscle();
-      const attrKey = pickAttribute(muscle.id);
+      const attrKey = pickAttribute(muscle);
       const attrMeta = ATTR_BY_KEY[attrKey];
       return {
         muscle: muscle,
@@ -195,12 +201,15 @@ window.Anatoma = window.Anatoma || {};
       currentQ = null;
       if (cb.onQuizClear) cb.onQuizClear();
 
+      const selectedArea = A.QUIZ_AREAS.find(function (a) { return a.id === selectedAreaId; });
+      const isFaceOnlyArea = Boolean(selectedArea && selectedArea.nameFunctionOnly);
+
       containerEl.innerHTML =
         '<div class="quiz-setup">' +
           '<div class="quiz-setup-header">' +
             '<div class="welcome-eyebrow">Interactive Spotter Quiz</div>' +
             '<h2 class="welcome-title">Choose an area &amp; test yourself</h2>' +
-            '<p class="welcome-text">An arrow points directly at a muscle and rotates between Name, Origin, Insertion, Innervation, and Function every turn.</p>' +
+            '<p class="welcome-text">An arrow points directly at a muscle and rotates between attributes every turn (Face &amp; Mastication muscles test Name &amp; Function only).</p>' +
           '</div>' +
 
           '<div class="quiz-field">' +
@@ -224,12 +233,13 @@ window.Anatoma = window.Anatoma || {};
           '</div>' +
 
           '<div class="quiz-field">' +
-            '<div class="quiz-field-label">2. Question Types (rotates automatically)</div>' +
+            '<div class="quiz-field-label">2. Question Types ' + (isFaceOnlyArea ? '(Tests Muscle Name & Function only)' : '(rotates automatically)') + '</div>' +
             '<div class="attr-chip-row">' +
               ALL_ATTRS.map(function (at) {
-                const active = selectedAttrs.indexOf(at.key) !== -1;
+                const blockedByArea = isFaceOnlyArea && at.key !== 'name' && at.key !== 'function';
+                const active = !blockedByArea && selectedAttrs.indexOf(at.key) !== -1;
                 return (
-                  '<button type="button" class="attr-chip' + (active ? ' is-active' : '') + '" data-attr="' + esc(at.key) + '">' +
+                  '<button type="button" class="attr-chip' + (active ? ' is-active' : '') + (blockedByArea ? ' is-disabled' : '') + '" data-attr="' + esc(at.key) + '"' + (blockedByArea ? ' disabled' : '') + '>' +
                     esc(at.short) +
                   '</button>'
                 );
@@ -326,6 +336,16 @@ window.Anatoma = window.Anatoma || {};
     }
 
     function renderMiniReveal(muscle) {
+      if (muscle.fieldsMode === 'name-function') {
+        return (
+          '<div class="quiz-reveal-card">' +
+            '<div class="qr-title">' + esc(muscle.name) + ' <span class="qr-sub">(' + esc(muscle.compartment) + ')</span></div>' +
+            '<div class="qr-grid">' +
+              '<div><strong>Function:</strong> ' + esc(muscle.function) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
       return (
         '<div class="quiz-reveal-card">' +
           '<div class="qr-title">' + esc(muscle.name) + ' <span class="qr-sub">(' + esc(muscle.compartment) + ')</span></div>' +

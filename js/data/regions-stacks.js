@@ -5,7 +5,8 @@ window.Anatoma = window.Anatoma || {};
   const all = [].concat(
     A.MUSCLES_LOWER || [],
     A.MUSCLES_UPPER || [],
-    A.MUSCLES_TRUNK || []
+    A.MUSCLES_TRUNK || [],
+    A.MUSCLES_FACE || []
   );
 
   A.MUSCLES = all;
@@ -22,10 +23,16 @@ window.Anatoma = window.Anatoma || {};
       zoomBox: { x: 75, y: 20, w: 450, h: 1160 }
     },
     {
-      id: 'head-neck',
-      label: 'Head & Neck',
+      id: 'face',
+      label: 'Face & Jaw',
       defaultView: 'anterior',
-      zoomBox: { x: 200, y: 40, w: 200, h: 215 }
+      zoomBox: { x: 215, y: 44, w: 170, h: 152 }
+    },
+    {
+      id: 'head-neck',
+      label: 'Neck',
+      defaultView: 'anterior',
+      zoomBox: { x: 200, y: 120, w: 200, h: 145 }
     },
     {
       id: 'chest-abdomen',
@@ -217,15 +224,62 @@ window.Anatoma = window.Anatoma || {};
         { depth: 3, key: 'deep', label: 'Layer 3 · Deep', muscleIds: ['supraspinatus', 'erector-spinae'] }
       ]
     },
+    'face-expression-stack': {
+      id: 'face-expression-stack',
+      name: 'Muscles of Facial Expression',
+      view: 'anterior',
+      zoomBox: { x: 200, y: 46, w: 165, h: 148 },
+      boneBase: 'Frontal, Zygomatic, Maxilla, Nasal & Mandible',
+      summary: 'Superficial skin-moving expression muscles around brow, eyes, nose, cheeks, and lips over Corrugator and Buccinator. (Name & Function only.)',
+      layers: [
+        {
+          depth: 1,
+          key: 'superficial',
+          label: 'Layer 1 · Superficial',
+          muscleIds: [
+            'occipitofrontalis-frontalis',
+            'procerus',
+            'orbicularis-oculi',
+            'nasalis',
+            'levator-labii-superioris',
+            'zygomaticus-minor',
+            'zygomaticus-major',
+            'risorius',
+            'orbicularis-oris',
+            'depressor-anguli-oris',
+            'depressor-labii-inferioris',
+            'mentalis'
+          ]
+        },
+        {
+          depth: 3,
+          key: 'deep',
+          label: 'Layer 2 · Deep',
+          muscleIds: ['corrugator-supercilii', 'buccinator']
+        }
+      ]
+    },
+    'mastication-stack': {
+      id: 'mastication-stack',
+      name: 'Muscles of Mastication (Jaw)',
+      view: 'anterior',
+      zoomBox: { x: 192, y: 54, w: 142, h: 136 },
+      boneBase: 'Temporal Fossa, Zygomatic Arch & Mandible',
+      summary: 'Superficial jaw closers (Temporalis, Masseter) cover the deep Lateral and Medial Pterygoids. (Name & Function only.)',
+      layers: [
+        { depth: 1, key: 'superficial', label: 'Layer 1 · Superficial', muscleIds: ['temporalis', 'masseter'] },
+        { depth: 3, key: 'deep', label: 'Layer 2 · Deep', muscleIds: ['lateral-pterygoid', 'medial-pterygoid'] }
+      ]
+    },
     'head-neck-stack': {
       id: 'head-neck-stack',
-      name: 'Head & Neck Muscles',
+      name: 'Neck & Occiput Muscles',
       view: 'anterior',
-      zoomBox: { x: 200, y: 50, w: 195, h: 215 },
-      boneBase: 'Cranium, Mandible & Cervical Spine',
-      summary: 'Superficial expression, chewing, and neck straps cover the deep Scalenes and Splenius Capitis.',
+      zoomBox: { x: 198, y: 120, w: 185, h: 145 },
+      boneBase: 'Occiput, Mastoid Process & Cervical Spine',
+      summary: 'Superficial Sternocleidomastoid and Occipitalis overlie the deep Scalenes and Splenius Capitis.',
       layers: [
-        { depth: 1, key: 'superficial', label: 'Layer 1 · Superficial', muscleIds: ['sternocleidomastoid', 'temporalis', 'masseter', 'zygomaticus-major'] },
+        { depth: 1, key: 'superficial', label: 'Layer 1 · Superficial', muscleIds: ['sternocleidomastoid', 'occipitofrontalis-occipitalis'] },
         { depth: 3, key: 'deep', label: 'Layer 2 · Deep', muscleIds: ['scalenes', 'splenius-capitis'] }
       ]
     }
@@ -291,15 +345,37 @@ window.Anatoma = window.Anatoma || {};
       muscleIds: idsWhere(function (m) { return m.region === 'back-shoulder'; })
     },
     {
+      id: 'face-all',
+      label: 'Face — Expression & Mastication',
+      description: 'All 19 facial expression and jaw mastication muscles (Name & Function only).',
+      featured: true,
+      nameFunctionOnly: true,
+      muscleIds: idsWhere(function (m) { return m.region === 'face'; })
+    },
+    {
+      id: 'face-expression',
+      label: 'Facial Expression Only',
+      description: '15 scalp, brow, eye, nose, cheek, lip, and chin muscles (Name & Function only).',
+      nameFunctionOnly: true,
+      muscleIds: idsWhere(function (m) { return m.compartment === 'Facial Expression'; })
+    },
+    {
+      id: 'face-mastication',
+      label: 'Mastication Only',
+      description: 'Temporalis, Masseter, Medial & Lateral Pterygoids (Name & Function only).',
+      nameFunctionOnly: true,
+      muscleIds: idsWhere(function (m) { return m.compartment === 'Mastication'; })
+    },
+    {
       id: 'head-neck',
-      label: 'Head & Neck',
-      description: 'Sternocleidomastoid, scalenes, splenius, and facial/jaw muscles.',
-      muscleIds: idsWhere(function (m) { return m.region === 'head-neck'; })
+      label: 'Head, Face & Neck',
+      description: 'Sternocleidomastoid, scalenes, splenius, plus facial & jaw muscles.',
+      muscleIds: idsWhere(function (m) { return m.region === 'head-neck' || m.region === 'face'; })
     },
     {
       id: 'all',
       label: 'Full Body Atlas',
-      description: 'Every muscle in the entire atlas (81 muscles).',
+      description: 'Every muscle in the entire atlas (' + all.length + ' muscles).',
       muscleIds: all.map(function (m) { return m.id; })
     }
   ];

@@ -221,7 +221,7 @@ window.Anatoma.MUSCLES_TRUNK = [
     source: 'reference'
   },
 
-  // ── Head & Neck (6) ─────────────────────────────────────────
+  // ── Neck (3) ────────────────────────────────────────────────
   {
     id: 'sternocleidomastoid',
     name: 'Sternocleidomastoid',
@@ -256,60 +256,6 @@ window.Anatoma.MUSCLES_TRUNK = [
     innervation: 'Anterior rami of cervical spinal nerves (C3–C8)',
     function: 'Lateral flexion of neck & elevates ribs 1–2 during forced inspiration',
     clinicalNote: 'The brachial plexus and subclavian artery pass between the anterior and middle scalenes.',
-    source: 'reference'
-  },
-  {
-    id: 'temporalis',
-    name: 'Temporalis',
-    group: 'Muscles of Mastication',
-    region: 'head-neck',
-    compartment: 'Cranial / Jaw',
-    layer: 'superficial',
-    depthRank: 1,
-    primaryView: 'anterior',
-    stackId: 'head-neck-stack',
-    stackNote: 'Fan-shaped chewing muscle covering the lateral temporal fossa above the zygomatic arch.',
-    origin: 'Temporal fossa & temporal fascia',
-    insertion: 'Coronoid process & anterior ramus of mandible',
-    innervation: 'Mandibular nerve (CN V3)',
-    function: 'Elevation (closing) & retraction of mandible',
-    clinicalNote: 'Palpable over the temples when clenching the teeth.',
-    source: 'reference'
-  },
-  {
-    id: 'masseter',
-    name: 'Masseter',
-    group: 'Muscles of Mastication',
-    region: 'head-neck',
-    compartment: 'Cranial / Jaw',
-    layer: 'superficial',
-    depthRank: 1,
-    primaryView: 'anterior',
-    stackId: 'head-neck-stack',
-    stackNote: 'Thick superficial jaw muscle over the mandibular ramus.',
-    origin: 'Zygomatic arch',
-    insertion: 'Lateral surface of mandibular angle & ramus',
-    innervation: 'Mandibular nerve (CN V3)',
-    function: 'Powerful elevation (closing) & protraction of mandible',
-    clinicalNote: 'Strongest muscle in the human body by bite-force pressure generated.',
-    source: 'reference'
-  },
-  {
-    id: 'zygomaticus-major',
-    name: 'Zygomaticus Major',
-    group: 'Facial Expression',
-    region: 'head-neck',
-    compartment: 'Facial',
-    layer: 'superficial',
-    depthRank: 1,
-    primaryView: 'anterior',
-    stackId: 'head-neck-stack',
-    stackNote: 'Superficial diagonal cheek strap running from zygomatic bone to corner of mouth.',
-    origin: 'Lateral surface of zygomatic bone',
-    insertion: 'Angle of mouth (modiolus)',
-    innervation: 'Facial nerve (CN VII)',
-    function: 'Pulls angle of mouth superolaterally to smile',
-    clinicalNote: 'Bell\'s palsy weakens facial expression muscles supplied by CN VII.',
     source: 'reference'
   },
   {

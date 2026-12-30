@@ -1,87 +1,295 @@
 window.Anatoma = window.Anatoma || {};
 
 // Canonical viewer-left half (x <= 300). Mirrored cleanly onto right half by renderer.
-// Every zoomBox encloses BOTH the muscle belly/tendons AND arrowFrom with generous padding.
+// Includes all 18 anterior Face (Expression & Mastication) muscles + polished body muscles
+// using cylindrical tones 1–6, alternating neighbor contrast, and organic Bézier silhouettes.
 window.Anatoma.PATHS_ANTERIOR = {
-  // ── Head & Neck ─────────────────────────────────────────────
+  // ── Face — Mastication (4: Temporalis, Masseter, Medial & Lateral Pterygoid) ─
   'temporalis': {
     layer: 'superficial',
+    tone: 3,
+    gradDir: 'v',
     fiberPattern: 'fibers-25',
-    anchor: { x: 266, y: 98 },
-    arrowFrom: { x: 205, y: 80 },
-    zoomBox: { x: 185, y: 55, w: 125, h: 115 },
+    anchor: { x: 263, y: 94 },
+    arrowFrom: { x: 204, y: 86 },
+    zoomBox: { x: 184, y: 56, w: 106, h: 90 },
     shapes: [
-      { type: 'tendon', d: 'M262 118 L266 136 L272 132 L270 116 Z' },
-      { type: 'belly', d: 'M278 72 C264 76 256 94 258 112 C260 118 267 121 273 116 C276 104 281 86 278 72 Z' }
+      { type: 'tendon', d: 'M260 115 L264 134 L270 130 L268 114 Z' },
+      { type: 'belly', d: 'M272 68 C261 74 255 92 257 110 C258 116 264 119 269 114 C272 102 275 82 272 68 Z' }
+    ]
+  },
+  'lateral-pterygoid': {
+    layer: 'deep',
+    tone: 5,
+    gradDir: 'h',
+    fiberPattern: 'fibers-80',
+    anchor: { x: 272, y: 130 },
+    arrowFrom: { x: 208, y: 130 },
+    zoomBox: { x: 188, y: 104, w: 110, h: 56 },
+    shapes: [
+      { type: 'belly', d: 'M264 126 C270 123 276 123 280 126 C281 131 278 135 272 136 C267 135 264 132 264 126 Z' }
+    ]
+  },
+  'medial-pterygoid': {
+    layer: 'deep',
+    tone: 6,
+    gradDir: 'v',
+    fiberPattern: 'fibers-m25',
+    anchor: { x: 273, y: 150 },
+    arrowFrom: { x: 208, y: 150 },
+    zoomBox: { x: 188, y: 116, w: 110, h: 66 },
+    shapes: [
+      { type: 'belly', d: 'M276 135 C280 138 281 149 278 161 C274 164 268 162 267 156 C268 146 270 138 276 135 Z' }
     ]
   },
   'masseter': {
     layer: 'superficial',
+    tone: 4,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
-    anchor: { x: 271, y: 146 },
-    arrowFrom: { x: 206, y: 146 },
-    zoomBox: { x: 186, y: 110, w: 118, h: 80 },
+    anchor: { x: 265, y: 144 },
+    arrowFrom: { x: 204, y: 144 },
+    zoomBox: { x: 184, y: 108, w: 108, h: 74 },
     shapes: [
-      { type: 'belly', d: 'M263 130 L277 132 L281 162 L267 162 Z' }
+      { type: 'belly', d: 'M259 127 C264 126 269 127 272 132 C273 142 272 153 269 162 C264 163 260 158 259 148 C258 140 258 132 259 127 Z' }
+    ]
+  },
+
+  // ── Face — Facial Expression (14 anterior) ──────────────────
+  'occipitofrontalis-frontalis': {
+    layer: 'superficial',
+    tone: 1,
+    gradDir: 'v',
+    fiberPattern: 'fibers-0',
+    anchor: { x: 282, y: 79 },
+    arrowFrom: { x: 222, y: 72 },
+    zoomBox: { x: 202, y: 50, w: 112, h: 66 },
+    shapes: [
+      { type: 'tendon', d: 'M268 62 C280 56 292 55 299 56 L299 69 C286 68 274 69 266 71 Z' },
+      { type: 'belly', d: 'M266 71 C276 68 289 68 299 69 C299 79 298 88 296 92 C284 91 274 92 266 93 C264 85 264 77 266 71 Z' }
+    ]
+  },
+  'corrugator-supercilii': {
+    layer: 'deep',
+    tone: 4,
+    gradDir: 'h',
+    fiberPattern: 'fibers-55',
+    anchor: { x: 284, y: 97 },
+    arrowFrom: { x: 222, y: 92 },
+    zoomBox: { x: 202, y: 72, w: 108, h: 50 },
+    shapes: [
+      { type: 'belly', d: 'M275 94 C281 92 288 94 294 98 C293 102 288 103 282 101 C277 99 274 97 275 94 Z' }
+    ]
+  },
+  'procerus': {
+    layer: 'superficial',
+    tone: 5,
+    gradDir: 'v',
+    fiberPattern: 'fibers-0',
+    anchor: { x: 296, y: 102 },
+    arrowFrom: { x: 228, y: 98 },
+    zoomBox: { x: 208, y: 78, w: 108, h: 52 },
+    shapes: [
+      { type: 'belly', d: 'M294 93 C296 92 299 92 300 94 L300 112 C297 112 294 111 293 108 C292 102 293 96 294 93 Z' }
+    ]
+  },
+  'orbicularis-oculi': {
+    layer: 'superficial',
+    tone: 2,
+    gradDir: 'h',
+    fiberPattern: 'fibers-80',
+    anchor: { x: 274, y: 104 },
+    arrowFrom: { x: 214, y: 106 },
+    zoomBox: { x: 194, y: 80, w: 112, h: 56 },
+    shapes: [
+      // Concentric eye ring with central eyelid aperture (evenodd)
+      {
+        type: 'belly',
+        fillRule: 'evenodd',
+        d: 'M282 95 C291 95 297 100 297 108 C297 116 291 121 282 121 C273 121 267 116 267 108 C267 100 273 95 282 95 Z M282 102 C287 102 290 105 290 108 C290 111 287 114 282 114 C277 114 274 111 274 108 C274 105 277 102 282 102 Z'
+      }
+    ]
+  },
+  'nasalis': {
+    layer: 'superficial',
+    tone: 3,
+    gradDir: 'h',
+    fiberPattern: 'fibers-80',
+    anchor: { x: 294, y: 124 },
+    arrowFrom: { x: 224, y: 124 },
+    zoomBox: { x: 204, y: 100, w: 110, h: 54 },
+    shapes: [
+      { type: 'belly', d: 'M299 114 C294 116 290 120 289 128 C290 132 294 133 299 131 Z' }
+    ]
+  },
+  'levator-labii-superioris': {
+    layer: 'superficial',
+    tone: 6,
+    gradDir: 'v',
+    fiberPattern: 'fibers-0',
+    anchor: { x: 284, y: 130 },
+    arrowFrom: { x: 216, y: 132 },
+    zoomBox: { x: 196, y: 104, w: 108, h: 60 },
+    shapes: [
+      { type: 'belly', d: 'M280 119 C283 119 287 120 289 122 L288 142 C284 143 281 142 280 138 Z' }
+    ]
+  },
+  'zygomaticus-minor': {
+    layer: 'superficial',
+    tone: 2,
+    gradDir: 'v',
+    fiberPattern: 'fibers-m25',
+    anchor: { x: 279, y: 134 },
+    arrowFrom: { x: 212, y: 136 },
+    zoomBox: { x: 192, y: 104, w: 108, h: 60 },
+    shapes: [
+      { type: 'belly', d: 'M274 122 C276 121 278 122 279 125 L284 144 C282 146 279 145 278 143 Z' }
     ]
   },
   'zygomaticus-major': {
     layer: 'superficial',
+    tone: 1,
+    gradDir: 'v',
     fiberPattern: 'fibers-m55',
-    anchor: { x: 280, y: 138 },
-    arrowFrom: { x: 215, y: 118 },
-    zoomBox: { x: 195, y: 98, w: 122, h: 78 },
+    anchor: { x: 273, y: 136 },
+    arrowFrom: { x: 208, y: 138 },
+    zoomBox: { x: 188, y: 104, w: 108, h: 64 },
     shapes: [
-      { type: 'belly', d: 'M269 125 C276 131 285 140 291 149 L286 153 C279 144 271 135 266 129 Z' }
+      { type: 'belly', d: 'M266 125 C269 123 272 124 274 128 L283 146 C281 150 278 150 276 147 Z' }
     ]
   },
+  'buccinator': {
+    layer: 'deep',
+    tone: 3,
+    gradDir: 'h',
+    fiberPattern: 'fibers-80',
+    anchor: { x: 276, y: 146 },
+    arrowFrom: { x: 210, y: 146 },
+    zoomBox: { x: 190, y: 116, w: 112, h: 58 },
+    shapes: [
+      { type: 'belly', d: 'M268 136 C276 135 284 138 286 146 C285 153 278 156 269 155 C266 149 266 142 268 136 Z' }
+    ]
+  },
+  'risorius': {
+    layer: 'superficial',
+    tone: 5,
+    gradDir: 'h',
+    fiberPattern: 'fibers-80',
+    anchor: { x: 272, y: 151 },
+    arrowFrom: { x: 206, y: 151 },
+    zoomBox: { x: 186, y: 126, w: 110, h: 52 },
+    shapes: [
+      { type: 'belly', d: 'M264 149 C270 147 277 148 282 150 C282 153 276 154 265 153 C263 152 263 150 264 149 Z' }
+    ]
+  },
+  'orbicularis-oris': {
+    layer: 'superficial',
+    tone: 6,
+    gradDir: 'h',
+    fiberPattern: 'fibers-80',
+    anchor: { x: 290, y: 145 },
+    arrowFrom: { x: 222, y: 146 },
+    zoomBox: { x: 202, y: 122, w: 114, h: 62 },
+    shapes: [
+      { type: 'belly', d: 'M299 141 C288 141 281 146 281 151 C281 157 288 162 299 162 L299 155 C292 155 288 153 288 151 C288 149 292 147 299 147 Z' }
+    ]
+  },
+  'depressor-anguli-oris': {
+    layer: 'superficial',
+    tone: 2,
+    gradDir: 'v',
+    fiberPattern: 'fibers-25',
+    anchor: { x: 279, y: 162 },
+    arrowFrom: { x: 214, y: 164 },
+    zoomBox: { x: 194, y: 134, w: 108, h: 60 },
+    shapes: [
+      { type: 'belly', d: 'M280 152 C283 152 284 155 285 170 C281 173 276 172 272 168 C275 160 278 155 280 152 Z' }
+    ]
+  },
+  'depressor-labii-inferioris': {
+    layer: 'superficial',
+    tone: 5,
+    gradDir: 'v',
+    fiberPattern: 'fibers-0',
+    anchor: { x: 288, y: 166 },
+    arrowFrom: { x: 220, y: 168 },
+    zoomBox: { x: 200, y: 140, w: 110, h: 58 },
+    shapes: [
+      { type: 'belly', d: 'M285 158 C288 158 292 159 294 162 L293 175 C288 176 284 174 283 170 Z' }
+    ]
+  },
+  'mentalis': {
+    layer: 'superficial',
+    tone: 1,
+    gradDir: 'v',
+    fiberPattern: 'fibers-0',
+    anchor: { x: 296, y: 171 },
+    arrowFrom: { x: 228, y: 174 },
+    zoomBox: { x: 208, y: 144, w: 108, h: 58 },
+    shapes: [
+      { type: 'belly', d: 'M293 163 C296 162 298 162 299 163 L299 179 C296 179 293 177 292 173 Z' }
+    ]
+  },
+
+  // ── Neck ────────────────────────────────────────────────────
   'sternocleidomastoid': {
     layer: 'superficial',
+    tone: 2,
+    gradDir: 'v',
     fiberPattern: 'fibers-m25',
-    anchor: { x: 278, y: 202 },
-    arrowFrom: { x: 210, y: 190 },
+    anchor: { x: 278, y: 204 },
+    arrowFrom: { x: 210, y: 192 },
     zoomBox: { x: 190, y: 136, w: 132, h: 135 },
     shapes: [
-      { type: 'tendon', d: 'M293 238 L299 246 L289 249 L282 241 Z' },
-      { type: 'belly', d: 'M261 154 C269 178 279 208 294 240 L282 244 C268 214 260 184 256 158 Z' }
+      { type: 'tendon', d: 'M292 238 L299 246 L289 249 L282 241 Z' },
+      { type: 'belly', d: 'M260 154 C266 152 271 156 273 166 C279 188 286 212 294 240 L282 244 C269 216 260 186 256 160 C256 156 258 154 260 154 Z' }
     ]
   },
   'scalenes': {
     layer: 'deep',
+    tone: 4,
+    gradDir: 'v',
     fiberPattern: 'fibers-25',
     anchor: { x: 264, y: 214 },
     arrowFrom: { x: 204, y: 214 },
     zoomBox: { x: 184, y: 170, w: 120, h: 108 },
     shapes: [
-      { type: 'belly', d: 'M278 188 L286 190 L271 236 L258 238 C264 220 272 204 278 188 Z' },
-      { type: 'belly', d: 'M274 192 C264 208 254 226 246 244 L257 245 C265 228 274 210 280 196 Z' }
+      { type: 'belly', d: 'M278 188 L285 190 C279 208 274 224 270 237 L258 238 C264 220 272 204 278 188 Z' },
+      { type: 'belly', d: 'M273 192 C264 208 254 226 246 244 L257 245 C265 228 274 210 280 196 Z' }
     ]
   },
   'trapezius': {
     layer: 'superficial',
+    tone: 1,
+    gradDir: 'h',
     fiberPattern: 'fibers-55',
     anchor: { x: 242, y: 224 },
     arrowFrom: { x: 178, y: 198 },
     zoomBox: { x: 158, y: 172, w: 128, h: 95 },
     shapes: [
-      { type: 'belly', d: 'M269 194 C262 212 242 224 214 236 L216 243 C244 235 264 226 276 208 Z' }
+      { type: 'belly', d: 'M268 194 C260 212 242 224 212 236 L215 243 C244 235 264 226 276 208 Z' }
     ]
   },
 
   // ── Chest & Abdomen ─────────────────────────────────────────
   'pectoralis-major': {
     layer: 'superficial',
+    tone: 1,
+    gradDir: 'h',
     fiberPattern: 'fibers-80',
     anchor: { x: 256, y: 292 },
     arrowFrom: { x: 186, y: 260 },
     zoomBox: { x: 165, y: 222, w: 155, h: 155 },
     shapes: [
-      { type: 'tendon', d: 'M216 290 L196 298 L198 308 L220 302 Z' },
-      { type: 'belly', d: 'M294 247 C276 244 252 243 238 249 C226 266 218 286 206 296 L212 311 C228 318 246 336 274 342 C286 344 294 338 296 322 Z' }
+      { type: 'tendon', d: 'M218 289 L196 297 L198 307 L222 301 Z' },
+      // Distinct clavicular & sternocostal fan contours
+      { type: 'belly', d: 'M294 247 C276 243 252 243 238 249 C226 266 218 286 208 295 C208 302 212 310 218 313 C232 322 250 338 276 343 C288 344 295 338 296 322 C296 296 296 268 294 247 Z' }
     ]
   },
   'pectoralis-minor': {
     layer: 'deep',
+    tone: 5,
+    gradDir: 'h',
     fiberPattern: 'fibers-55',
     anchor: { x: 246, y: 294 },
     arrowFrom: { x: 174, y: 292 },
@@ -94,7 +302,10 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'serratus-anterior': {
     layer: 'deep',
+    tone: 2,
+    gradDir: 'h',
     fiberPattern: 'fibers-55',
+    surfaceVisible: true,
     anchor: { x: 229, y: 348 },
     arrowFrom: { x: 162, y: 348 },
     zoomBox: { x: 142, y: 274, w: 128, h: 145 },
@@ -108,32 +319,41 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'rectus-abdominis': {
     layer: 'superficial',
+    tone: 3,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 282, y: 432 },
     arrowFrom: { x: 205, y: 432 },
     zoomBox: { x: 185, y: 332, w: 132, h: 295 },
     shapes: [
-      { type: 'tendon', d: 'M297 352 L300 352 L300 606 L296 606 Z' },
-      { type: 'belly', d: 'M264 352 L296 352 L296 392 L263 392 Z' },
-      { type: 'belly', d: 'M264 398 L296 398 L296 440 L265 440 Z' },
-      { type: 'belly', d: 'M266 446 L296 446 L296 492 L268 492 Z' },
-      { type: 'belly', d: 'M270 498 L296 498 L296 594 C290 606 286 606 280 598 C274 566 270 532 270 498 Z' }
+      // Linea alba & tendinous intersections
+      { type: 'tendon', d: 'M296 352 L300 352 L300 606 L295 606 Z' },
+      // Rounded organic abdominal bellies (no sharp bricks)
+      { type: 'belly', d: 'M270 350 C282 348 292 350 296 354 L296 390 C286 394 274 394 265 390 C263 376 264 362 270 350 Z' },
+      { type: 'belly', d: 'M266 398 C276 395 288 395 296 398 L296 438 C286 442 274 442 266 438 C264 424 264 410 266 398 Z' },
+      { type: 'belly', d: 'M268 446 C278 444 289 444 296 447 L296 490 C286 494 276 494 269 490 C267 475 267 460 268 446 Z' },
+      { type: 'belly', d: 'M270 498 C280 496 290 496 296 499 L295 594 C290 606 285 606 280 598 C274 568 270 532 270 498 Z' }
     ]
   },
   'external-oblique': {
     layer: 'superficial',
+    tone: 5,
+    gradDir: 'v',
     fiberPattern: 'fibers-m55',
-    anchor: { x: 244, y: 446 },
+    anchor: { x: 242, y: 446 },
     arrowFrom: { x: 170, y: 446 },
     zoomBox: { x: 150, y: 338, w: 145, h: 245 },
     shapes: [
-      { type: 'tendon', d: 'M264 398 L268 512 L248 536 L236 520 Z' },
-      { type: 'belly', d: 'M222 362 C236 368 252 378 264 390 L264 510 C252 522 238 530 226 522 C222 486 226 444 224 408 C222 390 220 374 222 362 Z' }
+      { type: 'tendon', d: 'M262 396 C265 436 267 476 268 514 C259 524 251 532 246 536 L236 520 C246 478 256 436 262 396 Z' },
+      { type: 'belly', d: 'M222 362 C236 368 252 378 262 392 C264 434 264 474 262 508 C250 520 238 528 226 520 C222 486 226 444 224 408 C222 390 220 374 222 362 Z' }
     ]
   },
   'internal-oblique': {
     layer: 'intermediate',
+    tone: 2,
+    gradDir: 'v',
     fiberPattern: 'fibers-55',
+    cutawayHide: true,
     anchor: { x: 246, y: 472 },
     arrowFrom: { x: 172, y: 472 },
     zoomBox: { x: 152, y: 378, w: 135, h: 178 },
@@ -143,6 +363,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'transversus-abdominis': {
     layer: 'deep',
+    tone: 4,
+    gradDir: 'h',
     fiberPattern: 'fibers-80',
     anchor: { x: 250, y: 468 },
     arrowFrom: { x: 174, y: 492 },
@@ -156,17 +378,21 @@ window.Anatoma.PATHS_ANTERIOR = {
   // ── Shoulder & Upper Arm ────────────────────────────────────
   'deltoid': {
     layer: 'superficial',
+    tone: 2,
+    gradDir: 'v',
     fiberPattern: 'fibers-25',
     anchor: { x: 196, y: 286 },
     arrowFrom: { x: 120, y: 274 },
     zoomBox: { x: 100, y: 222, w: 148, h: 155 },
     shapes: [
-      { type: 'tendon', d: 'M184 342 L192 356 L198 342 Z' },
+      { type: 'tendon', d: 'M184 342 L191 358 L197 342 Z' },
       { type: 'belly', d: 'M228 244 C206 244 182 252 174 274 C168 294 176 322 186 346 L196 344 C204 322 214 292 222 274 C228 260 232 250 228 244 Z' }
     ]
   },
   'subscapularis': {
     layer: 'deep',
+    tone: 4,
+    gradDir: 'h',
     fiberPattern: 'fibers-80',
     anchor: { x: 230, y: 284 },
     arrowFrom: { x: 154, y: 280 },
@@ -178,6 +404,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'biceps-brachii': {
     layer: 'superficial',
+    tone: 6,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 185, y: 378 },
     arrowFrom: { x: 112, y: 372 },
@@ -185,13 +413,18 @@ window.Anatoma.PATHS_ANTERIOR = {
     shapes: [
       { type: 'tendon', d: 'M198 266 L192 318 L198 318 L206 270 Z' },
       { type: 'tendon', d: 'M218 264 L204 316 L210 318 L224 268 Z' },
-      { type: 'tendon', d: 'M174 432 L162 464 L178 468 L196 476 L200 464 L182 430 Z' },
-      { type: 'belly', d: 'M189 314 C174 338 168 388 172 434 C180 436 190 434 196 426 C204 390 208 346 206 318 C200 312 194 310 189 314 Z' }
+      { type: 'tendon', d: 'M174 430 L163 464 L178 468 L195 476 L200 464 L182 428 Z' },
+      // Distinct lateral Long Head & medial Short Head contour
+      { type: 'belly', d: 'M189 314 C174 338 168 386 172 432 C178 436 184 436 189 430 C192 394 195 352 195 316 C193 312 191 312 189 314 Z' },
+      { type: 'belly', d: 'M196 314 C202 312 206 316 207 324 C207 358 202 398 194 430 C190 434 186 432 186 424 C190 388 192 350 196 314 Z' }
     ]
   },
   'brachialis': {
     layer: 'deep',
+    tone: 3,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
+    surfaceVisible: true,
     anchor: { x: 179, y: 404 },
     arrowFrom: { x: 108, y: 404 },
     zoomBox: { x: 88, y: 332, w: 132, h: 158 },
@@ -202,6 +435,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'coracobrachialis': {
     layer: 'deep',
+    tone: 5,
+    gradDir: 'v',
     fiberPattern: 'fibers-m25',
     anchor: { x: 208, y: 336 },
     arrowFrom: { x: 140, y: 336 },
@@ -212,9 +447,11 @@ window.Anatoma.PATHS_ANTERIOR = {
     ]
   },
 
-  // ── Anterior Forearm — Flexors (Reference Plate 2) ──────────
+  // ── Anterior Forearm — Flexors (Ref Plate 2) ────────────────
   'brachioradialis': {
     layer: 'superficial',
+    tone: 2,
+    gradDir: 'v',
     fiberPattern: 'fibers-25',
     anchor: { x: 152, y: 492 },
     arrowFrom: { x: 78, y: 486 },
@@ -226,16 +463,20 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'pronator-teres': {
     layer: 'superficial',
+    tone: 5,
+    gradDir: 'h',
     fiberPattern: 'fibers-m55',
     anchor: { x: 168, y: 482 },
     arrowFrom: { x: 96, y: 468 },
     zoomBox: { x: 76, y: 432, w: 132, h: 112 },
     shapes: [
-      { type: 'belly', d: 'M184 452 C172 466 158 492 146 516 L156 522 C168 504 182 478 190 462 Z' }
+      { type: 'belly', d: 'M184 452 C172 466 158 492 146 516 C149 522 154 523 158 518 C170 498 182 476 190 462 C190 455 187 451 184 452 Z' }
     ]
   },
   'flexor-carpi-radialis': {
     layer: 'superficial',
+    tone: 1,
+    gradDir: 'v',
     fiberPattern: 'fibers-25',
     anchor: { x: 166, y: 516 },
     arrowFrom: { x: 90, y: 522 },
@@ -247,6 +488,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'palmaris-longus': {
     layer: 'superficial',
+    tone: 6,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 174, y: 506 },
     arrowFrom: { x: 102, y: 506 },
@@ -258,6 +501,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'flexor-carpi-ulnaris': {
     layer: 'superficial',
+    tone: 3,
+    gradDir: 'v',
     fiberPattern: 'fibers-m25',
     anchor: { x: 178, y: 526 },
     arrowFrom: { x: 242, y: 524 },
@@ -269,7 +514,10 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'flexor-digitorum-superficialis': {
     layer: 'intermediate',
+    tone: 2,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
+    cutawayHide: true,
     anchor: { x: 162, y: 540 },
     arrowFrom: { x: 86, y: 548 },
     zoomBox: { x: 66, y: 440, w: 145, h: 242 },
@@ -281,6 +529,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'flexor-digitorum-profundus': {
     layer: 'deep',
+    tone: 4,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 166, y: 548 },
     arrowFrom: { x: 238, y: 554 },
@@ -292,6 +542,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'flexor-pollicis-longus': {
     layer: 'deep',
+    tone: 5,
+    gradDir: 'v',
     fiberPattern: 'fibers-25',
     anchor: { x: 148, y: 552 },
     arrowFrom: { x: 74, y: 562 },
@@ -303,16 +555,20 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'pronator-quadratus': {
     layer: 'deep',
+    tone: 3,
+    gradDir: 'h',
     fiberPattern: 'fibers-80',
     anchor: { x: 148, y: 598 },
     arrowFrom: { x: 76, y: 598 },
     zoomBox: { x: 56, y: 558, w: 124, h: 80 },
     shapes: [
-      { type: 'belly', d: 'M134 584 L162 586 L160 610 L132 608 Z' }
+      { type: 'belly', d: 'M135 585 C144 584 154 584 161 587 C162 595 161 604 158 609 C148 611 139 610 132 606 C131 598 132 591 135 585 Z' }
     ]
   },
   'abductor-pollicis-longus': {
     layer: 'deep',
+    tone: 6,
+    gradDir: 'v',
     fiberPattern: 'fibers-55',
     anchor: { x: 132, y: 590 },
     arrowFrom: { x: 64, y: 584 },
@@ -326,6 +582,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   // ── Hip & Anterior Thigh ────────────────────────────────────
   'tensor-fasciae-latae': {
     layer: 'superficial',
+    tone: 3,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 214, y: 582 },
     arrowFrom: { x: 146, y: 582 },
@@ -337,6 +595,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'sartorius': {
     layer: 'superficial',
+    tone: 2,
+    gradDir: 'v',
     fiberPattern: 'fibers-m55',
     anchor: { x: 256, y: 716 },
     arrowFrom: { x: 170, y: 696 },
@@ -348,6 +608,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'psoas-major': {
     layer: 'intermediate',
+    tone: 4,
+    gradDir: 'v',
     fiberPattern: 'fibers-m25',
     anchor: { x: 268, y: 518 },
     arrowFrom: { x: 194, y: 518 },
@@ -359,6 +621,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'iliacus': {
     layer: 'intermediate',
+    tone: 6,
+    gradDir: 'v',
     fiberPattern: 'fibers-m25',
     anchor: { x: 244, y: 546 },
     arrowFrom: { x: 172, y: 546 },
@@ -370,6 +634,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'rectus-femoris': {
     layer: 'superficial',
+    tone: 1,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 242, y: 716 },
     arrowFrom: { x: 154, y: 724 },
@@ -381,7 +647,10 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'vastus-lateralis': {
     layer: 'intermediate',
+    tone: 5,
+    gradDir: 'v',
     fiberPattern: 'fibers-25',
+    surfaceVisible: true,
     anchor: { x: 222, y: 728 },
     arrowFrom: { x: 142, y: 742 },
     zoomBox: { x: 122, y: 590, w: 148, h: 298 },
@@ -392,7 +661,10 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'vastus-medialis': {
     layer: 'intermediate',
+    tone: 6,
+    gradDir: 'v',
     fiberPattern: 'fibers-m25',
+    surfaceVisible: true,
     anchor: { x: 268, y: 786 },
     arrowFrom: { x: 300, y: 786 },
     zoomBox: { x: 230, y: 650, w: 94, h: 235 },
@@ -403,6 +675,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'vastus-intermedius': {
     layer: 'deep',
+    tone: 4,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 244, y: 724 },
     arrowFrom: { x: 158, y: 752 },
@@ -416,16 +690,20 @@ window.Anatoma.PATHS_ANTERIOR = {
   // ── Medial Thigh ────────────────────────────────────────────
   'pectineus': {
     layer: 'superficial',
+    tone: 5,
+    gradDir: 'h',
     fiberPattern: 'fibers-m55',
     anchor: { x: 268, y: 632 },
     arrowFrom: { x: 300, y: 632 },
     zoomBox: { x: 232, y: 586, w: 90, h: 98 },
     shapes: [
-      { type: 'belly', d: 'M268 606 L286 608 L268 662 L252 652 Z' }
+      { type: 'belly', d: 'M268 606 C276 604 282 606 286 610 C282 628 275 648 267 662 C261 662 254 658 252 652 C258 634 263 618 268 606 Z' }
     ]
   },
   'adductor-longus': {
     layer: 'superficial',
+    tone: 1,
+    gradDir: 'v',
     fiberPattern: 'fibers-m55',
     anchor: { x: 274, y: 682 },
     arrowFrom: { x: 300, y: 682 },
@@ -436,6 +714,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'adductor-brevis': {
     layer: 'intermediate',
+    tone: 2,
+    gradDir: 'v',
     fiberPattern: 'fibers-m55',
     anchor: { x: 274, y: 660 },
     arrowFrom: { x: 300, y: 660 },
@@ -446,6 +726,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'adductor-magnus': {
     layer: 'deep',
+    tone: 3,
+    gradDir: 'v',
     fiberPattern: 'fibers-m25',
     anchor: { x: 276, y: 742 },
     arrowFrom: { x: 300, y: 786 },
@@ -457,6 +739,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'gracilis': {
     layer: 'superficial',
+    tone: 6,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 288, y: 726 },
     arrowFrom: { x: 300, y: 778 },
@@ -468,6 +752,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'obturator-externus': {
     layer: 'deep',
+    tone: 4,
+    gradDir: 'h',
     fiberPattern: 'fibers-80',
     anchor: { x: 266, y: 620 },
     arrowFrom: { x: 300, y: 618 },
@@ -481,6 +767,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   // ── Anterior & Lateral Leg ──────────────────────────────────
   'tibialis-anterior': {
     layer: 'superficial',
+    tone: 1,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 248, y: 946 },
     arrowFrom: { x: 174, y: 938 },
@@ -492,6 +780,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'extensor-hallucis-longus': {
     layer: 'deep',
+    tone: 4,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 244, y: 1002 },
     arrowFrom: { x: 170, y: 1002 },
@@ -503,6 +793,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'extensor-digitorum-longus': {
     layer: 'superficial',
+    tone: 2,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 236, y: 958 },
     arrowFrom: { x: 164, y: 960 },
@@ -514,6 +806,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'fibularis-tertius': {
     layer: 'deep',
+    tone: 6,
+    gradDir: 'v',
     fiberPattern: 'fibers-25',
     anchor: { x: 234, y: 1038 },
     arrowFrom: { x: 164, y: 1038 },
@@ -525,6 +819,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'fibularis-longus': {
     layer: 'superficial',
+    tone: 5,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 226, y: 944 },
     arrowFrom: { x: 156, y: 944 },
@@ -536,6 +832,8 @@ window.Anatoma.PATHS_ANTERIOR = {
   },
   'fibularis-brevis': {
     layer: 'deep',
+    tone: 3,
+    gradDir: 'v',
     fiberPattern: 'fibers-0',
     anchor: { x: 227, y: 1020 },
     arrowFrom: { x: 156, y: 1020 },

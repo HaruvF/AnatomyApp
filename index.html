@@ -54,7 +54,7 @@
           </div>
         </div>
 
-        <!-- Layer Depth & Opacity Floating Bar (Explore Mode) -->
+        <!-- Layer Depth, Labels & Opacity Floating Bar (Explore Mode) -->
         <div class="explore-floating-controls" id="explore-floating-controls">
           <div class="layer-controls" id="layer-controls" role="group" aria-label="Muscle depth layer">
             <button type="button" class="layer-btn is-active" data-layer-btn="cutaway">Cutaway</button>
@@ -63,6 +63,7 @@
             <button type="button" class="layer-btn" data-layer-btn="deep">Deep</button>
             <button type="button" class="layer-btn" data-layer-btn="skeleton">Bones</button>
           </div>
+          <button type="button" class="layer-btn labels-toggle-btn" id="labels-toggle-btn" aria-pressed="false" title="Show anatomical labels">Labels</button>
           <label class="opacity-control" title="Muscle opacity">
             <span>Opacity</span>
             <input type="range" id="opacity-slider" min="15" max="100" value="100"/>
@@ -109,6 +110,7 @@
   <script defer src="js/data/muscles-lower.js"></script>
   <script defer src="js/data/muscles-upper.js"></script>
   <script defer src="js/data/muscles-trunk.js"></script>
+  <script defer src="js/data/muscles-face.js"></script>
   <script defer src="js/data/regions-stacks.js"></script>
   <script defer src="js/svg/skeleton.js"></script>
   <script defer src="js/svg/paths-anterior.js"></script>

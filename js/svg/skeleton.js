@@ -25,83 +25,142 @@ window.Anatoma = window.Anatoma || {};
           <stop offset="100%" stop-color="#5a5042" stop-opacity="0"/>
         </radialGradient>
 
-        <!-- Muscle Depth Gradients -->
-        <linearGradient id="muscle-superficial" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#d34c48"/>
-          <stop offset="50%" stop-color="#b5312f"/>
-          <stop offset="100%" stop-color="#8c2021"/>
+        <!-- Cylindrical Anatomical Muscle Tones (1–6, Vertical & Horizontal Belly Variants) -->
+        <linearGradient id="muscle-tone-1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#6d1c1c"/>
+          <stop offset="30%" stop-color="#b9423c"/>
+          <stop offset="56%" stop-color="#c8514a"/>
+          <stop offset="82%" stop-color="#9e302c"/>
+          <stop offset="100%" stop-color="#5e1617"/>
         </linearGradient>
-        <linearGradient id="muscle-intermediate" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#b84253"/>
-          <stop offset="52%" stop-color="#962a3d"/>
-          <stop offset="100%" stop-color="#6e1c2b"/>
+        <linearGradient id="muscle-tone-1-h" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#6d1c1c"/>
+          <stop offset="30%" stop-color="#b9423c"/>
+          <stop offset="56%" stop-color="#c8514a"/>
+          <stop offset="82%" stop-color="#9e302c"/>
+          <stop offset="100%" stop-color="#5e1617"/>
         </linearGradient>
-        <linearGradient id="muscle-deep" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#963450"/>
-          <stop offset="55%" stop-color="#76223c"/>
-          <stop offset="100%" stop-color="#521629"/>
+
+        <linearGradient id="muscle-tone-2" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#632518"/>
+          <stop offset="30%" stop-color="#ae533b"/>
+          <stop offset="56%" stop-color="#c06247"/>
+          <stop offset="82%" stop-color="#943f2c"/>
+          <stop offset="100%" stop-color="#541e13"/>
         </linearGradient>
+        <linearGradient id="muscle-tone-2-h" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#632518"/>
+          <stop offset="30%" stop-color="#ae533b"/>
+          <stop offset="56%" stop-color="#c06247"/>
+          <stop offset="82%" stop-color="#943f2c"/>
+          <stop offset="100%" stop-color="#541e13"/>
+        </linearGradient>
+
+        <linearGradient id="muscle-tone-3" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#5d1928"/>
+          <stop offset="30%" stop-color="#a63f52"/>
+          <stop offset="56%" stop-color="#b54b5e"/>
+          <stop offset="82%" stop-color="#8b2f41"/>
+          <stop offset="100%" stop-color="#4e1320"/>
+        </linearGradient>
+        <linearGradient id="muscle-tone-3-h" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#5d1928"/>
+          <stop offset="30%" stop-color="#a63f52"/>
+          <stop offset="56%" stop-color="#b54b5e"/>
+          <stop offset="82%" stop-color="#8b2f41"/>
+          <stop offset="100%" stop-color="#4e1320"/>
+        </linearGradient>
+
+        <linearGradient id="muscle-tone-4" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#4d1722"/>
+          <stop offset="30%" stop-color="#913646"/>
+          <stop offset="56%" stop-color="#a04353"/>
+          <stop offset="82%" stop-color="#7a2a38"/>
+          <stop offset="100%" stop-color="#40111a"/>
+        </linearGradient>
+        <linearGradient id="muscle-tone-4-h" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4d1722"/>
+          <stop offset="30%" stop-color="#913646"/>
+          <stop offset="56%" stop-color="#a04353"/>
+          <stop offset="82%" stop-color="#7a2a38"/>
+          <stop offset="100%" stop-color="#40111a"/>
+        </linearGradient>
+
+        <linearGradient id="muscle-tone-5" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#5c271c"/>
+          <stop offset="30%" stop-color="#a85038"/>
+          <stop offset="56%" stop-color="#b85d44"/>
+          <stop offset="82%" stop-color="#8f3d28"/>
+          <stop offset="100%" stop-color="#4e2016"/>
+        </linearGradient>
+        <linearGradient id="muscle-tone-5-h" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#5c271c"/>
+          <stop offset="30%" stop-color="#a85038"/>
+          <stop offset="56%" stop-color="#b85d44"/>
+          <stop offset="82%" stop-color="#8f3d28"/>
+          <stop offset="100%" stop-color="#4e2016"/>
+        </linearGradient>
+
+        <linearGradient id="muscle-tone-6" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#64161f"/>
+          <stop offset="30%" stop-color="#b03a45"/>
+          <stop offset="56%" stop-color="#bf4752"/>
+          <stop offset="82%" stop-color="#912a34"/>
+          <stop offset="100%" stop-color="#531018"/>
+        </linearGradient>
+        <linearGradient id="muscle-tone-6-h" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#64161f"/>
+          <stop offset="30%" stop-color="#b03a45"/>
+          <stop offset="56%" stop-color="#bf4752"/>
+          <stop offset="82%" stop-color="#912a34"/>
+          <stop offset="100%" stop-color="#531018"/>
+        </linearGradient>
+
+        <!-- Pearlescent Aponeurosis & Tendon Gradient -->
         <linearGradient id="tendon-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#f3efe8"/>
-          <stop offset="55%" stop-color="#ddd6c7"/>
-          <stop offset="100%" stop-color="#bfb6a4"/>
-        </linearGradient>
-        <linearGradient id="muscle-active" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#fbbf24"/>
-          <stop offset="55%" stop-color="#f59e0b"/>
-          <stop offset="100%" stop-color="#b45309"/>
-        </linearGradient>
-        <linearGradient id="muscle-quiz" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#7dd3fc"/>
-          <stop offset="50%" stop-color="#38bdf8"/>
-          <stop offset="100%" stop-color="#0284c7"/>
+          <stop offset="0%" stop-color="#f2eee6"/>
+          <stop offset="48%" stop-color="#ddd7c9"/>
+          <stop offset="78%" stop-color="#c9c0b0"/>
+          <stop offset="100%" stop-color="#b4ab9a"/>
         </linearGradient>
         <linearGradient id="body-contour-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.16"/>
-          <stop offset="50%" stop-color="#64748b" stop-opacity="0.12"/>
-          <stop offset="100%" stop-color="#475569" stop-opacity="0.10"/>
+          <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.14"/>
+          <stop offset="50%" stop-color="#64748b" stop-opacity="0.10"/>
+          <stop offset="100%" stop-color="#475569" stop-opacity="0.08"/>
         </linearGradient>
 
-        <!-- Anatomical Muscle Fiber Striation Patterns -->
-        <pattern id="fibers-0" width="6" height="12" patternUnits="userSpaceOnUse">
-          <line x1="2" y1="0" x2="2" y2="12" stroke="#ffffff" stroke-opacity="0.12" stroke-width="0.9"/>
-          <line x1="5" y1="0" x2="5" y2="12" stroke="#2c0a0a" stroke-opacity="0.16" stroke-width="0.8"/>
+        <!-- Fine-Grained Anatomical Muscle Fascicle Striation Patterns -->
+        <pattern id="fibers-0" width="3.6" height="10" patternUnits="userSpaceOnUse">
+          <line x1="1.1" y1="0" x2="1.1" y2="10" stroke="#ffe4d6" stroke-opacity="0.13" stroke-width="0.42"/>
+          <line x1="2.7" y1="0" x2="2.7" y2="10" stroke="#220506" stroke-opacity="0.22" stroke-width="0.48"/>
         </pattern>
-        <pattern id="fibers-25" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
-          <line x1="2" y1="0" x2="2" y2="8" stroke="#ffffff" stroke-opacity="0.12" stroke-width="0.85"/>
-          <line x1="6" y1="0" x2="6" y2="8" stroke="#2c0a0a" stroke-opacity="0.15" stroke-width="0.8"/>
+        <pattern id="fibers-25" width="3.8" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+          <line x1="1.1" y1="0" x2="1.1" y2="9" stroke="#ffe4d6" stroke-opacity="0.13" stroke-width="0.42"/>
+          <line x1="2.8" y1="0" x2="2.8" y2="9" stroke="#220506" stroke-opacity="0.22" stroke-width="0.46"/>
         </pattern>
-        <pattern id="fibers-m25" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)">
-          <line x1="2" y1="0" x2="2" y2="8" stroke="#ffffff" stroke-opacity="0.12" stroke-width="0.85"/>
-          <line x1="6" y1="0" x2="6" y2="8" stroke="#2c0a0a" stroke-opacity="0.15" stroke-width="0.8"/>
+        <pattern id="fibers-m25" width="3.8" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-25)">
+          <line x1="1.1" y1="0" x2="1.1" y2="9" stroke="#ffe4d6" stroke-opacity="0.13" stroke-width="0.42"/>
+          <line x1="2.8" y1="0" x2="2.8" y2="9" stroke="#220506" stroke-opacity="0.22" stroke-width="0.46"/>
         </pattern>
-        <pattern id="fibers-55" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(55)">
-          <line x1="2" y1="0" x2="2" y2="8" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.85"/>
-          <line x1="6" y1="0" x2="6" y2="8" stroke="#2c0a0a" stroke-opacity="0.15" stroke-width="0.8"/>
+        <pattern id="fibers-55" width="3.8" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(55)">
+          <line x1="1.1" y1="0" x2="1.1" y2="9" stroke="#ffe4d6" stroke-opacity="0.12" stroke-width="0.42"/>
+          <line x1="2.8" y1="0" x2="2.8" y2="9" stroke="#220506" stroke-opacity="0.21" stroke-width="0.46"/>
         </pattern>
-        <pattern id="fibers-m55" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-55)">
-          <line x1="2" y1="0" x2="2" y2="8" stroke="#ffffff" stroke-opacity="0.11" stroke-width="0.85"/>
-          <line x1="6" y1="0" x2="6" y2="8" stroke="#2c0a0a" stroke-opacity="0.15" stroke-width="0.8"/>
+        <pattern id="fibers-m55" width="3.8" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-55)">
+          <line x1="1.1" y1="0" x2="1.1" y2="9" stroke="#ffe4d6" stroke-opacity="0.12" stroke-width="0.42"/>
+          <line x1="2.8" y1="0" x2="2.8" y2="9" stroke="#220506" stroke-opacity="0.21" stroke-width="0.46"/>
         </pattern>
-        <pattern id="fibers-80" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(82)">
-          <line x1="2" y1="0" x2="2" y2="8" stroke="#ffffff" stroke-opacity="0.12" stroke-width="0.85"/>
-          <line x1="6" y1="0" x2="6" y2="8" stroke="#2c0a0a" stroke-opacity="0.15" stroke-width="0.8"/>
+        <pattern id="fibers-80" width="3.8" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(82)">
+          <line x1="1.1" y1="0" x2="1.1" y2="9" stroke="#ffe4d6" stroke-opacity="0.13" stroke-width="0.42"/>
+          <line x1="2.8" y1="0" x2="2.8" y2="9" stroke="#220506" stroke-opacity="0.22" stroke-width="0.46"/>
         </pattern>
 
-        <!-- Selection & Quiz Glow Filters -->
-        <filter id="glow-select" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="3.4" result="blur"/>
-          <feMerge>
-            <feMergeNode in="blur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
+        <!-- Subtle Clinical Contour Shadows -->
+        <filter id="glow-select" x="-18%" y="-18%" width="136%" height="136%">
+          <feDropShadow dx="0" dy="0" stdDeviation="1.6" flood-color="#f59e0b" flood-opacity="0.72"/>
         </filter>
-        <filter id="glow-quiz" x="-35%" y="-35%" width="170%" height="170%">
-          <feGaussianBlur stdDeviation="4.0" result="blur"/>
-          <feMerge>
-            <feMergeNode in="blur"/>
-            <feMergeNode in="SourceGraphic"/>
-          </feMerge>
+        <filter id="glow-quiz" x="-18%" y="-18%" width="136%" height="136%">
+          <feDropShadow dx="0" dy="0" stdDeviation="1.8" flood-color="#38bdf8" flood-opacity="0.78"/>
         </filter>
 
         <!-- Quiz Pointer Arrowheads -->
@@ -248,6 +307,7 @@ window.Anatoma = window.Anatoma || {};
       <path d="M194 274 C191 312 184 366 173 434 L158 454 C162 463 182 463 187 454 L184 432 C194 368 205 314 210 276 Z"
         fill="url(#bone-grad)" stroke="#6f6556" stroke-width="1.05"/>
       <circle cx="172" cy="456" r="14" fill="url(#joint-shadow)"/>
+      ${!isAnt ? `<ellipse cx="174" cy="457" rx="6.5" ry="5.5" fill="url(#bone-grad)" stroke="#6f6556" stroke-width="0.9"/>` : ''}
 
       <!-- Radius (lateral) -->
       <path d="M158 462 C152 504 142 560 132 608 L143 610 C152 562 162 508 167 464 Z"
@@ -369,27 +429,32 @@ window.Anatoma = window.Anatoma || {};
 
     const skull = isAnt
       ? `
-        <!-- Anterior Skull -->
-        <ellipse cx="300" cy="108" rx="41" ry="50" fill="url(#bone-grad)" stroke="#6f6556" stroke-width="1.2"/>
-        <!-- Zygomatic & Jaw -->
-        <path d="M264 128 C266 154 276 172 288 180 C294 184 306 184 312 180 C324 172 334 154 336 128 L322 132 L300 138 L278 132 Z"
-          fill="url(#bone-grad)" stroke="#6f6556" stroke-width="1.1"/>
+        <!-- Anterior Skull (Proportioned for Facial Expression & Mastication Overlay) -->
+        <path d="M300 54 C327 54 344 77 343 108 C342 126 337 140 331 151 C325 164 316 178 300 182 C284 178 275 164 269 151 C263 140 258 126 257 108 C256 77 273 54 300 54 Z"
+          fill="url(#bone-grad)" stroke="#6f6556" stroke-width="1.15"/>
+        <!-- Zygomatic Arches -->
+        <path d="M258 120 Q268 126 278 123 L276 128 Q266 131 258 126 Z" fill="url(#bone-dark-grad)" stroke="#6f6556" stroke-width="0.7"/>
+        <path d="M342 120 Q332 126 322 123 L324 128 Q334 131 342 126 Z" fill="url(#bone-dark-grad)" stroke="#6f6556" stroke-width="0.7"/>
+        <!-- Mandibular Contour Cue -->
+        <path d="M266 134 C267 154 277 171 289 178 C294 181 306 181 311 178 C323 171 333 154 334 134"
+          fill="none" stroke="#6f6556" stroke-width="0.9" opacity="0.6"/>
         <!-- Orbits -->
-        <ellipse cx="283" cy="112" rx="11" ry="9" fill="#1e293b" fill-opacity="0.72" stroke="#6f6556" stroke-width="0.9"/>
-        <ellipse cx="317" cy="112" rx="11" ry="9" fill="#1e293b" fill-opacity="0.72" stroke="#6f6556" stroke-width="0.9"/>
-        <!-- Nasal Cavity -->
-        <path d="M300 118 L293 137 L300 134 L307 137 Z" fill="#1e293b" fill-opacity="0.7"/>
+        <ellipse cx="282" cy="108" rx="10.5" ry="8.5" fill="#1b2434" fill-opacity="0.78" stroke="#6f6556" stroke-width="0.9"/>
+        <ellipse cx="318" cy="108" rx="10.5" ry="8.5" fill="#1b2434" fill-opacity="0.78" stroke="#6f6556" stroke-width="0.9"/>
+        <!-- Nasal Aperture -->
+        <path d="M300 112 L294 132 L300 129 L306 132 Z" fill="#1b2434" fill-opacity="0.72"/>
         <!-- Teeth Line -->
-        <path d="M284 156 Q300 160 316 156" fill="none" stroke="#6f6556" stroke-width="1.2"/>
-        <path d="M286 153 L286 160 M292 154 L292 161 M298 154 L298 161 M304 154 L304 161 M310 154 L310 161 M315 153 L315 160" stroke="#6f6556" stroke-width="0.6" opacity="0.7"/>
+        <path d="M285 151 Q300 155 315 151" fill="none" stroke="#6f6556" stroke-width="1.1"/>
+        <path d="M288 148 L288 154 M294 149 L294 155 M300 149 L300 156 M306 149 L306 155 M312 148 L312 154" stroke="#6f6556" stroke-width="0.55" opacity="0.65"/>
       `
       : `
-        <!-- Posterior Skull (Occiput & Nuchal Lines) -->
-        <ellipse cx="300" cy="108" rx="42" ry="51" fill="url(#bone-grad)" stroke="#6f6556" stroke-width="1.2"/>
-        <path d="M266 136 Q300 150 334 136 C328 162 318 176 300 178 C282 176 272 162 266 136 Z"
-          fill="url(#bone-dark-grad)" stroke="#6f6556" stroke-width="1"/>
-        <path d="M272 118 Q300 132 328 118" fill="none" stroke="#6f6556" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.6"/>
-        <circle cx="300" cy="126" r="2.8" fill="#8b7d66" opacity="0.7"/>
+        <!-- Posterior Skull (Occiput & Superior Nuchal Line) -->
+        <path d="M300 54 C328 54 345 78 344 109 C343 134 334 158 318 172 C311 177 289 177 282 172 C266 158 257 134 256 109 C255 78 272 54 300 54 Z"
+          fill="url(#bone-grad)" stroke="#6f6556" stroke-width="1.15"/>
+        <path d="M266 134 Q300 148 334 134 C329 158 318 172 300 175 C282 172 271 158 266 134 Z"
+          fill="url(#bone-dark-grad)" stroke="#6f6556" stroke-width="0.9"/>
+        <path d="M270 118 Q300 132 330 118" fill="none" stroke="#6f6556" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.6"/>
+        <circle cx="300" cy="126" r="2.8" fill="#8b7d66" opacity="0.72"/>
       `;
 
     const sternum = isAnt

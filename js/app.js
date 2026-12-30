@@ -13,6 +13,7 @@ window.Anatoma = window.Anatoma || {};
     const themeToggleBtn = document.getElementById('theme-toggle-btn');
     const regionStrip = document.getElementById('region-strip');
     const opacitySlider = document.getElementById('opacity-slider');
+    const labelsToggleBtn = document.getElementById('labels-toggle-btn');
     const layerGroup = document.getElementById('layer-controls');
     const exploreControls = document.getElementById('explore-floating-controls');
 
@@ -21,6 +22,7 @@ window.Anatoma = window.Anatoma || {};
       view: 'anterior',         // 'anterior' | 'posterior'
       layerMode: 'cutaway',     // 'cutaway' | 'superficial' | 'intermediate' | 'deep' | 'skeleton'
       opacity: 1,
+      showLabels: false,
       selectedMuscleId: null,
       peelEnabled: true,
       hoveredMuscleId: null,
@@ -305,6 +307,15 @@ window.Anatoma = window.Anatoma || {};
       appState.opacity = parseFloat(this.value) / 100;
       refreshCanvas();
     });
+
+    if (labelsToggleBtn) {
+      labelsToggleBtn.addEventListener('click', function () {
+        appState.showLabels = !appState.showLabels;
+        labelsToggleBtn.classList.toggle('is-active', appState.showLabels);
+        labelsToggleBtn.setAttribute('aria-pressed', appState.showLabels ? 'true' : 'false');
+        refreshCanvas();
+      });
+    }
 
     // Zoom toolbar
     document.getElementById('zoom-in-btn').addEventListener('click', function () { viewport.zoomIn(); });

@@ -31,6 +31,7 @@ var scripts = [
   'js/data/muscles-lower.js',
   'js/data/muscles-upper.js',
   'js/data/muscles-trunk.js',
+  'js/data/muscles-face.js',
   'js/data/regions-stacks.js',
   'js/svg/skeleton.js',
   'js/svg/paths-anterior.js',
@@ -52,25 +53,33 @@ var A = window.Anatoma;
 
 // 2. Anatomical data completeness
 assert(Array.isArray(A.MUSCLES), 'A.MUSCLES must be an array');
-assert(A.MUSCLES.length === 81, 'Expected 81 muscles, got ' + A.MUSCLES.length);
+assert(A.MUSCLES.length === 97, 'Expected 97 muscles, got ' + A.MUSCLES.length);
 
 var pdfMuscles = A.MUSCLES.filter(function (m) { return m.source === 'pdf'; });
 assert(pdfMuscles.length === 39, 'Expected 39 pdf lower-extremity muscles, got ' + pdfMuscles.length);
 
-var requiredFields = ['id', 'name', 'region', 'compartment', 'layer', 'depthRank', 'primaryView', 'origin', 'insertion', 'innervation', 'function'];
+var faceMuscles = A.MUSCLES.filter(function (m) { return m.region === 'face'; });
+assert(faceMuscles.length === 19, 'Expected 19 face/mastication muscles, got ' + faceMuscles.length);
+
+var baseRequired = ['id', 'name', 'region', 'compartment', 'layer', 'depthRank', 'primaryView', 'function'];
+var fullRequired = baseRequired.concat(['origin', 'insertion', 'innervation']);
 var seenIds = {};
 for (var j = 0; j < A.MUSCLES.length; j++) {
   var m = A.MUSCLES[j];
   assert(!seenIds[m.id], 'Duplicate muscle id: ' + m.id);
   seenIds[m.id] = true;
-  for (var f = 0; f < requiredFields.length; f++) {
-    var k = requiredFields[f];
+  var req = m.fieldsMode === 'name-function' ? baseRequired : fullRequired;
+  for (var f = 0; f < req.length; f++) {
+    var k = req[f];
     assert(m[k] !== undefined && m[k] !== null && String(m[k]).trim() !== '', 'Missing field "' + k + '" on muscle: ' + m.id);
+  }
+  if (m.fieldsMode === 'name-function') {
+    assert(m.origin === '' && m.insertion === '' && m.innervation === '', 'Face muscle must not store O/I/N: ' + m.id);
   }
   assert(['superficial', 'intermediate', 'deep'].indexOf(m.layer) !== -1, 'Invalid layer on ' + m.id + ': ' + m.layer);
   assert(['anterior', 'posterior'].indexOf(m.primaryView) !== -1, 'Invalid primaryView on ' + m.id);
 }
-print('[PASS] Data completeness validated for all 81 muscles (39 PDF + 42 reference).');
+print('[PASS] Data completeness validated for all 97 muscles (39 PDF + 24 upper + 15 trunk/neck + 19 face Name/Function-only).');
 
 // 3. Skeleton & SVG definitions check
 var defs = A.SKELETON.getDefs();
@@ -104,6 +113,9 @@ function validatePaths(map, viewName) {
     }
     if (p.fiberPattern && !patternIds[p.fiberPattern]) {
       failures.push(viewName + ':' + id + ' references unknown pattern "' + p.fiberPattern + '"');
+    }
+    if (typeof p.tone !== 'number' || p.tone < 1 || p.tone > 6) {
+      failures.push(viewName + ':' + id + ' missing valid tone 1..6 (got ' + p.tone + ')');
     }
     if (!p.anchor || typeof p.anchor.x !== 'number' || typeof p.anchor.y !== 'number') {
       failures.push(viewName + ':' + id + ' invalid anchor');
@@ -170,6 +182,7 @@ for (var ms = 0; ms < A.MUSCLES.length; ms++) {
   }
 }
 assert(stackFailures.length === 0, 'Stack integrity failures:\n  - ' + stackFailures.join('\n  - '));
+assert(stackIds.length === 15, 'Expected 15 stacks, got ' + stackIds.length);
 print('[PASS] All ' + stackIds.length + ' stacks cross-referenced cleanly.');
 
 // 6. Quiz Engine Stress Test (50 questions per area)
@@ -186,6 +199,9 @@ for (var ai = 0; ai < A.QUIZ_AREAS.length; ai++) {
   var prevAttr = null;
   for (var qn = 0; qn < 50; qn++) {
     var q = sess.nextQuestion();
+    if (q.muscle.fieldsMode === 'name-function') {
+      assert(q.attribute === 'name' || q.attribute === 'function', 'Face muscle quizzed on forbidden attr "' + q.attribute + '": ' + q.muscle.id);
+    }
     assert(q.attribute !== prevAttr, 'Consecutive attribute repeat in area "' + area.id + '": ' + q.attribute);
     prevAttr = q.attribute;
     assert(q.options.length === 4, 'Expected 4 MC options in ' + area.id + ', got ' + q.options.length);

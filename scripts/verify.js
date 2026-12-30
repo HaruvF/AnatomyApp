@@ -4,7 +4,6 @@
 var window = this;
 window.Anatoma = {};
 
-// Minimal DOM/browser shims so controller scripts load cleanly for syntax & logic validation
 var document = {
   readyState: 'loading',
   documentElement: {
@@ -36,6 +35,7 @@ var scripts = [
   'js/svg/skeleton.js',
   'js/svg/paths-anterior.js',
   'js/svg/paths-posterior.js',
+  'js/svg/paths-face.js',
   'js/viewport.js',
   'js/renderer.js',
   'js/inspector.js',
@@ -77,28 +77,19 @@ for (var j = 0; j < A.MUSCLES.length; j++) {
     assert(m.origin === '' && m.insertion === '' && m.innervation === '', 'Face muscle must not store O/I/N: ' + m.id);
   }
   assert(['superficial', 'intermediate', 'deep'].indexOf(m.layer) !== -1, 'Invalid layer on ' + m.id + ': ' + m.layer);
-  assert(['anterior', 'posterior'].indexOf(m.primaryView) !== -1, 'Invalid primaryView on ' + m.id);
+  assert(['anterior', 'posterior', 'face'].indexOf(m.primaryView) !== -1, 'Invalid primaryView on ' + m.id + ': ' + m.primaryView);
 }
 print('[PASS] Data completeness validated for all 97 muscles (39 PDF + 24 upper + 15 trunk/neck + 19 face Name/Function-only).');
 
-// 3. Skeleton & SVG definitions check
+// 3. Plates & SVG defs check
 var defs = A.SKELETON.getDefs();
-var antSkel = A.SKELETON.buildAnteriorSkeleton();
-var postSkel = A.SKELETON.buildPosteriorSkeleton();
 assert(typeof defs === 'string' && defs.indexOf('<defs>') !== -1, 'Invalid SVG defs');
-assert(typeof antSkel === 'string' && antSkel.length > 500, 'Anterior skeleton too short');
-assert(typeof postSkel === 'string' && postSkel.length > 500, 'Posterior skeleton too short');
+assert(A.ATLAS_PLATES && A.ATLAS_PLATES.anterior && A.ATLAS_PLATES.posterior && A.ATLAS_PLATES.face, 'Missing atlas plate definitions');
+print('[PASS] Atlas plate metadata (anterior, posterior, face) & SVG defs verified.');
 
-var patternIds = {};
-var patRe = /<pattern[^>]+id="([^"]+)"/g;
-var match;
-while ((match = patRe.exec(defs)) !== null) {
-  patternIds[match[1]] = true;
-}
-print('[PASS] Skeleton builders & ' + Object.keys(patternIds).length + ' fiber patterns verified.');
-
-// 4. SVG path & referential integrity
+// 4. SVG contour & referential integrity across all 3 views
 function validatePaths(map, viewName) {
+  var plate = A.SKELETON.getPlate(viewName);
   var keys = Object.keys(map);
   var failures = [];
   for (var idx = 0; idx < keys.length; idx++) {
@@ -108,14 +99,11 @@ function validatePaths(map, viewName) {
       failures.push(viewName + ': orphan path id "' + id + '"');
       continue;
     }
-    if (!Array.isArray(p.shapes) || p.shapes.length === 0) {
-      failures.push(viewName + ':' + id + ' has no shapes');
+    if (typeof p.d !== 'string' || p.d.trim().length < 8) {
+      failures.push(viewName + ':' + id + ' missing valid SVG path d');
     }
-    if (p.fiberPattern && !patternIds[p.fiberPattern]) {
-      failures.push(viewName + ':' + id + ' references unknown pattern "' + p.fiberPattern + '"');
-    }
-    if (typeof p.tone !== 'number' || p.tone < 1 || p.tone > 6) {
-      failures.push(viewName + ':' + id + ' missing valid tone 1..6 (got ' + p.tone + ')');
+    if (p.side !== 'left' && p.side !== 'right') {
+      failures.push(viewName + ':' + id + ' invalid side: ' + p.side);
     }
     if (!p.anchor || typeof p.anchor.x !== 'number' || typeof p.anchor.y !== 'number') {
       failures.push(viewName + ':' + id + ' invalid anchor');
@@ -124,8 +112,11 @@ function validatePaths(map, viewName) {
       failures.push(viewName + ':' + id + ' invalid arrowFrom');
     }
     var dist = Math.hypot(p.anchor.x - p.arrowFrom.x, p.anchor.y - p.arrowFrom.y);
-    if (dist < 25) {
+    if (dist < 30) {
       failures.push(viewName + ':' + id + ' arrow too short (' + dist.toFixed(1) + ')');
+    }
+    if (p.anchor.x < 0 || p.anchor.x > plate.width || p.anchor.y < 0 || p.anchor.y > plate.height) {
+      failures.push(viewName + ':' + id + ' anchor outside plate bounds');
     }
     var z = p.zoomBox;
     if (!z || typeof z.x !== 'number' || typeof z.y !== 'number' || z.w <= 0 || z.h <= 0) {
@@ -142,16 +133,23 @@ function validatePaths(map, viewName) {
   return failures;
 }
 
-var pathFailures = validatePaths(A.PATHS_ANTERIOR, 'anterior').concat(validatePaths(A.PATHS_POSTERIOR, 'posterior'));
+var pathFailures = validatePaths(A.PATHS_ANTERIOR, 'anterior')
+  .concat(validatePaths(A.PATHS_POSTERIOR, 'posterior'))
+  .concat(validatePaths(A.PATHS_FACE, 'face'));
+
 for (var mi = 0; mi < A.MUSCLES.length; mi++) {
   var mu = A.MUSCLES[mi];
-  var targetMap = mu.primaryView === 'posterior' ? A.PATHS_POSTERIOR : A.PATHS_ANTERIOR;
+  var targetMap = mu.primaryView === 'posterior'
+    ? A.PATHS_POSTERIOR
+    : mu.primaryView === 'face'
+      ? A.PATHS_FACE
+      : A.PATHS_ANTERIOR;
   if (!targetMap[mu.id]) {
     pathFailures.push('Muscle "' + mu.id + '" missing from primaryView "' + mu.primaryView + '"');
   }
 }
 assert(pathFailures.length === 0, 'Path integrity failures:\n  - ' + pathFailures.join('\n  - '));
-print('[PASS] SVG path integrity verified (' + Object.keys(A.PATHS_ANTERIOR).length + ' anterior, ' + Object.keys(A.PATHS_POSTERIOR).length + ' posterior; 0 orphans, 0 missing, all anchors/arrows enclosed).');
+print('[PASS] Split-plate contour integrity verified (' + Object.keys(A.PATHS_ANTERIOR).length + ' anterior, ' + Object.keys(A.PATHS_POSTERIOR).length + ' posterior, ' + Object.keys(A.PATHS_FACE).length + ' face; 0 orphans, 0 missing, all anchors/arrows enclosed).');
 
 // 5. Stack referential integrity
 var stackIds = Object.keys(A.STACKS);
@@ -219,14 +217,18 @@ for (var ai = 0; ai < A.QUIZ_AREAS.length; ai++) {
       }
     }
     assert(correctCount === 1, 'Expected exactly 1 correct answer, got ' + correctCount);
-    var pMap = q.muscle.primaryView === 'posterior' ? A.PATHS_POSTERIOR : A.PATHS_ANTERIOR;
-    assert(Boolean(pMap[q.muscle.id]), 'Quiz target missing SVG path: ' + q.muscle.id);
+    var pMap = q.muscle.primaryView === 'posterior'
+      ? A.PATHS_POSTERIOR
+      : q.muscle.primaryView === 'face'
+        ? A.PATHS_FACE
+        : A.PATHS_ANTERIOR;
+    assert(Boolean(pMap[q.muscle.id]), 'Quiz target missing plate contour: ' + q.muscle.id);
     sess.recordAnswer(q, qn % 3 !== 0);
     totalQs++;
   }
 }
 print('[PASS] Quiz engine stress-tested: ' + totalQs + ' questions across ' + A.QUIZ_AREAS.length + ' areas (4 unique options, 1 correct, 0 consecutive attribute repeats).');
 
-// 7. Reference plates metadata check
+// 7. Reference plates check
 assert(A.REFERENCE_PLATES.length === 4, 'Expected 4 reference plates');
 print('[PASS] All checks passed!');

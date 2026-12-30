@@ -19,8 +19,8 @@ window.Anatoma = window.Anatoma || {};
 
     const appState = {
       mode: 'explore',          // 'explore' | 'quiz'
-      view: 'anterior',         // 'anterior' | 'posterior'
-      layerMode: 'cutaway',     // 'cutaway' | 'superficial' | 'intermediate' | 'deep' | 'skeleton'
+      view: 'anterior',         // 'anterior' | 'posterior' | 'face'
+      layerMode: 'split',       // 'split' | 'superficial' | 'deep' | 'skeleton'
       opacity: 1,
       showLabels: false,
       selectedMuscleId: null,
@@ -73,13 +73,54 @@ window.Anatoma = window.Anatoma || {};
 
     const renderer = A.createRenderer(svgEl, { initialView: appState.view });
 
+    const viewport = A.createViewport(svgEl, renderer.transformGroup, {
+      getBottomObstructionPx: getBottomObstructionPx,
+      onZoomChange: function (s) {
+        zoomReadout.textContent = Math.round(s * 100) + '%';
+      },
+      onTap: function (targetEl) {
+        if (appState.mode === 'quiz') return;
+        const facePortal = targetEl && targetEl.closest ? targetEl.closest('.face-portal-group') : null;
+        if (facePortal) {
+          switchView('face', true);
+          return;
+        }
+        const group = targetEl && targetEl.closest ? targetEl.closest('.muscle-group') : null;
+        if (group) {
+          const mid = group.getAttribute('data-muscle-id');
+          if (mid) {
+            selectMuscle(mid);
+          }
+        }
+      }
+    });
+
+    function syncPlateViewBox(view) {
+      const plate = A.SKELETON.getPlate(view);
+      viewport.setViewBox(plate.width, plate.height);
+    }
+
     function refreshCanvas() {
+      syncPlateViewBox(appState.view);
       renderer.updateVisualState(appState);
       syncViewButtons();
       syncLayerButtons();
       refOpenBtn.disabled = appState.mode === 'quiz';
       refOpenBtn.title = appState.mode === 'quiz' ? 'Reference plates hidden during Quiz' : 'View Reference Plates';
       exploreControls.classList.toggle('is-hidden', appState.mode === 'quiz');
+    }
+
+    function switchView(nextView, shouldReset) {
+      const changed = appState.view !== nextView;
+      appState.view = nextView;
+      if (changed && appState.selectedMuscleId && !renderer.getPathData(nextView, appState.selectedMuscleId)) {
+        appState.selectedMuscleId = null;
+        if (appState.mode === 'explore') inspector.renderWelcome();
+      }
+      refreshCanvas();
+      if (shouldReset) {
+        viewport.resetView();
+      }
     }
 
     function selectMuscle(muscleId, opts) {
@@ -89,6 +130,11 @@ window.Anatoma = window.Anatoma || {};
 
       appState.selectedMuscleId = muscleId;
       appState.peelEnabled = true;
+
+      // Ensure active layer mode doesn't hide the clicked muscle
+      if (appState.layerMode === 'skeleton') {
+        appState.layerMode = 'split';
+      }
 
       if (options.switchView !== false) {
         const hasInCurrent = Boolean(renderer.getPathData(appState.view, muscleId));
@@ -107,9 +153,9 @@ window.Anatoma = window.Anatoma || {};
       if (!options.keepZoom) {
         const pData = renderer.getPathData(appState.view, muscleId) || renderer.getPathData(muscle.primaryView, muscleId);
         if (muscle.stackId && A.STACKS[muscle.stackId] && A.STACKS[muscle.stackId].view === appState.view) {
-          viewport.zoomToBox(A.STACKS[muscle.stackId].zoomBox, { maxScale: 3.4 });
+          viewport.zoomToBox(A.STACKS[muscle.stackId].zoomBox, { maxScale: 3.1 });
         } else if (pData && pData.zoomBox) {
-          viewport.zoomToBox(pData.zoomBox, { maxScale: 3.6 });
+          viewport.zoomToBox(pData.zoomBox, { maxScale: 3.4 });
         }
       }
     }
@@ -122,23 +168,6 @@ window.Anatoma = window.Anatoma || {};
       viewport.resetView();
     }
 
-    const viewport = A.createViewport(svgEl, renderer.transformGroup, {
-      getBottomObstructionPx: getBottomObstructionPx,
-      onZoomChange: function (s) {
-        zoomReadout.textContent = Math.round(s * 100) + '%';
-      },
-      onTap: function (targetEl) {
-        if (appState.mode === 'quiz') return;
-        const group = targetEl && targetEl.closest ? targetEl.closest('.muscle-group') : null;
-        if (group) {
-          const mid = group.getAttribute('data-muscle-id');
-          if (mid) {
-            selectMuscle(mid);
-          }
-        }
-      }
-    });
-
     const inspector = A.createInspector(panelBody, {
       onSelectMuscle: function (id, opts) {
         selectMuscle(id, opts);
@@ -148,24 +177,26 @@ window.Anatoma = window.Anatoma || {};
         if (!m) return;
         appState.mode = 'explore';
         appState.view = m.primaryView;
+        appState.layerMode = 'split';
         selectMuscle(id, { switchView: false, keepZoom: false });
       },
       onOpenStack: function (stackId) {
         const st = A.STACKS[stackId];
         if (!st) return;
         appState.view = st.view;
+        appState.layerMode = 'split';
         const firstId = st.layers[0] && st.layers[0].muscleIds[0];
         if (firstId) {
           selectMuscle(firstId, { switchView: false, keepZoom: true });
         }
-        viewport.zoomToBox(st.zoomBox, { maxScale: 3.2 });
+        viewport.zoomToBox(st.zoomBox, { maxScale: 3.1 });
       },
       onFocusMuscle: function (id) {
         const m = A.MUSCLE_BY_ID[id];
         if (!m) return;
         const pData = renderer.getPathData(appState.view, id);
         if (pData && pData.zoomBox) {
-          viewport.zoomToBox(pData.zoomBox, { maxScale: 4.2 });
+          viewport.zoomToBox(pData.zoomBox, { maxScale: 4.0 });
         }
       },
       onTogglePeel: function () {
@@ -192,7 +223,7 @@ window.Anatoma = window.Anatoma || {};
         refreshCanvas();
         const pData = renderer.getPathData(muscle.primaryView, muscle.id);
         if (pData && pData.zoomBox) {
-          viewport.zoomToBox(pData.zoomBox, { maxScale: 4.2, paddingPx: 26 });
+          viewport.zoomToBox(pData.zoomBox, { maxScale: 4.0, paddingPx: 24 });
         }
       },
       onQuizAnswer: function (muscle, isCorrect) {
@@ -248,7 +279,7 @@ window.Anatoma = window.Anatoma || {};
       }
     }
 
-    // Populate region quick-zoom pills
+    // Region quick-zoom pills
     regionStrip.innerHTML = A.REGIONS.map(function (r) {
       return '<button type="button" class="region-pill" data-region-id="' + r.id + '">' + r.label + '</button>';
     }).join('');
@@ -258,15 +289,16 @@ window.Anatoma = window.Anatoma || {};
         const rid = this.getAttribute('data-region-id');
         const reg = A.REGIONS.find(function (r) { return r.id === rid; });
         if (!reg) return;
-        if (reg.defaultView) appState.view = reg.defaultView;
         if (rid === 'full-body') {
+          if (appState.view === 'face') appState.view = 'anterior';
           appState.selectedMuscleId = null;
           if (appState.mode === 'explore') inspector.renderWelcome();
           refreshCanvas();
           viewport.resetView();
         } else {
+          if (reg.defaultView) appState.view = reg.defaultView;
           refreshCanvas();
-          viewport.zoomToBox(reg.zoomBox, { maxScale: 3.4 });
+          viewport.zoomToBox(reg.zoomBox, { maxScale: 3.3 });
         }
       });
     }
@@ -279,32 +311,29 @@ window.Anatoma = window.Anatoma || {};
       });
     }
 
-    // Anterior / Posterior view buttons
+    // Anterior / Posterior / Face view buttons
     const viewBtns = document.querySelectorAll('[data-view-btn]');
     for (let i = 0; i < viewBtns.length; i++) {
       viewBtns[i].addEventListener('click', function () {
         if (appState.mode === 'quiz' && quiz.isActive()) return;
-        appState.view = this.getAttribute('data-view-btn');
-        refreshCanvas();
+        switchView(this.getAttribute('data-view-btn'), true);
       });
     }
 
-    // Layer depth segmented buttons
+    // Split / Superficial / Deep / Bones buttons
     const layerBtns = layerGroup.querySelectorAll('[data-layer-btn]');
     for (let i = 0; i < layerBtns.length; i++) {
       layerBtns[i].addEventListener('click', function () {
         appState.layerMode = this.getAttribute('data-layer-btn');
-        // Turning off stack-peel temporarily so user sees the requested global depth view
-        if (appState.selectedMuscleId) {
-          appState.peelEnabled = false;
-          inspector.renderMuscle(A.MUSCLE_BY_ID[appState.selectedMuscleId], { peelEnabled: false });
-        }
         refreshCanvas();
       });
     }
 
     opacitySlider.addEventListener('input', function () {
       appState.opacity = parseFloat(this.value) / 100;
+      if (appState.layerMode === 'skeleton' && appState.opacity > 0.1) {
+        appState.layerMode = 'split';
+      }
       refreshCanvas();
     });
 
@@ -341,8 +370,16 @@ window.Anatoma = window.Anatoma || {};
         tooltipEl.classList.add('hidden');
         return;
       }
+      const facePortal = e.target && e.target.closest ? e.target.closest('.face-portal-group') : null;
+      if (facePortal) {
+        tooltipEl.textContent = 'Face & Jaw — Tap to open high-detail Face Atlas';
+        tooltipEl.style.left = (e.clientX + 14) + 'px';
+        tooltipEl.style.top = (e.clientY - 10) + 'px';
+        tooltipEl.classList.remove('hidden');
+        return;
+      }
       const group = e.target && e.target.closest ? e.target.closest('.muscle-group') : null;
-      if (!group || group.classList.contains('muscle-ghost')) {
+      if (!group || group.style.pointerEvents === 'none') {
         tooltipEl.classList.add('hidden');
         if (appState.hoveredMuscleId) {
           appState.hoveredMuscleId = null;
@@ -351,13 +388,15 @@ window.Anatoma = window.Anatoma || {};
         return;
       }
       const mid = group.getAttribute('data-muscle-id');
+      const side = group.getAttribute('data-side');
       const m = A.MUSCLE_BY_ID[mid];
       if (!m) return;
       if (appState.hoveredMuscleId !== mid) {
         appState.hoveredMuscleId = mid;
         renderer.setHoverMuscle(mid, false);
       }
-      tooltipEl.textContent = m.name + ' · ' + m.layer.charAt(0).toUpperCase() + m.layer.slice(1);
+      const sideText = side === 'right' ? 'Deep (Right)' : 'Superficial (Left)';
+      tooltipEl.textContent = m.name + ' · ' + sideText;
       tooltipEl.style.left = (e.clientX + 14) + 'px';
       tooltipEl.style.top = (e.clientY - 10) + 'px';
       tooltipEl.classList.remove('hidden');

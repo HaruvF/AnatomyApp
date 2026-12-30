@@ -1,13 +1,13 @@
 window.Anatoma = window.Anatoma || {};
 
 (function () {
-  const VIEW_W = 600;
-  const VIEW_H = 1200;
   const MIN_SCALE = 0.85;
-  const MAX_SCALE = 8.0;
+  const MAX_SCALE = 7.5;
 
   function createViewport(svgEl, transformGroupEl, options) {
     const opts = options || {};
+    let viewW = 800;
+    let viewH = 1200;
     let state = { scale: 1, tx: 0, ty: 0 };
     let animId = null;
     const pointers = new Map();
@@ -20,13 +20,19 @@ window.Anatoma = window.Anatoma || {};
       return Math.max(MIN_SCALE, Math.min(MAX_SCALE, s));
     }
 
+    function setViewBox(w, h) {
+      viewW = w || 800;
+      viewH = h || 1200;
+      svgEl.setAttribute('viewBox', '0 0 ' + viewW + ' ' + viewH);
+    }
+
     function getSvgMetrics() {
       const rect = svgEl.getBoundingClientRect();
       const cw = Math.max(1, rect.width);
       const ch = Math.max(1, rect.height);
-      const fitScale = Math.min(cw / VIEW_W, ch / VIEW_H);
-      const offsetX = (cw - VIEW_W * fitScale) / 2;
-      const offsetY = (ch - VIEW_H * fitScale) / 2;
+      const fitScale = Math.min(cw / viewW, ch / viewH);
+      const offsetX = (cw - viewW * fitScale) / 2;
+      const offsetY = (ch - viewH * fitScale) / 2;
       return { rect: rect, cw: cw, ch: ch, fitScale: fitScale, offsetX: offsetX, offsetY: offsetY };
     }
 
@@ -41,11 +47,11 @@ window.Anatoma = window.Anatoma || {};
     }
 
     function clampTranslation(scale, tx, ty) {
-      const padX = VIEW_W * 0.48 * scale;
-      const padY = VIEW_H * 0.42 * scale;
-      const minTx = VIEW_W - VIEW_W * scale - padX;
+      const padX = viewW * 0.45 * scale;
+      const padY = viewH * 0.40 * scale;
+      const minTx = viewW - viewW * scale - padX;
       const maxTx = padX;
-      const minTy = VIEW_H - VIEW_H * scale - padY;
+      const minTy = viewH - viewH * scale - padY;
       const maxTy = padY;
       return {
         tx: Math.max(minTx, Math.min(maxTx, tx)),
@@ -74,7 +80,7 @@ window.Anatoma = window.Anatoma || {};
       cancelAnimation();
       const clampedScale = clampScale(targetScale);
       const clamped = clampTranslation(clampedScale, targetTx, targetTy);
-      const dur = duration == null ? 380 : duration;
+      const dur = duration == null ? 360 : duration;
 
       if (dur <= 0) {
         state = { scale: clampedScale, tx: clamped.tx, ty: clamped.ty };
@@ -120,7 +126,6 @@ window.Anatoma = window.Anatoma || {};
       const zOpts = zoomOpts || {};
       const m = getSvgMetrics();
 
-      // Account for bottom sheet obstruction on mobile viewports (< 900px)
       let visibleTop = 44;
       let visibleBottom = m.ch - 18;
       if (window.innerWidth < 900 && opts.getBottomObstructionPx) {
@@ -128,13 +133,13 @@ window.Anatoma = window.Anatoma || {};
         visibleBottom = Math.max(visibleTop + 140, m.ch - obstruct - 12);
       }
 
-      const padPx = zOpts.paddingPx == null ? 24 : zOpts.paddingPx;
+      const padPx = zOpts.paddingPx == null ? 22 : zOpts.paddingPx;
       const availW = Math.max(120, m.cw - padPx * 2);
       const availH = Math.max(120, visibleBottom - visibleTop - padPx * 2);
 
       const scaleX = availW / (box.w * m.fitScale);
       const scaleY = availH / (box.h * m.fitScale);
-      const maxAuto = zOpts.maxScale || 5.2;
+      const maxAuto = zOpts.maxScale || 4.8;
       const targetScale = clampScale(Math.min(maxAuto, Math.min(scaleX, scaleY)));
 
       const boxCx = box.x + box.w / 2;
@@ -148,11 +153,14 @@ window.Anatoma = window.Anatoma || {};
       const tx = targetVx - boxCx * targetScale;
       const ty = targetVy - boxCy * targetScale;
 
-      animateTo(targetScale, tx, ty, zOpts.duration == null ? 420 : zOpts.duration);
+      animateTo(targetScale, tx, ty, zOpts.duration == null ? 380 : zOpts.duration);
     }
 
     function resetView(duration) {
-      zoomToBox({ x: 60, y: 24, w: 480, h: 1152 }, { maxScale: 1.04, duration: duration == null ? 360 : duration, paddingPx: 14 });
+      zoomToBox(
+        { x: 24, y: 18, w: viewW - 48, h: viewH - 36 },
+        { maxScale: 1.05, duration: duration == null ? 340 : duration, paddingPx: 12 }
+      );
     }
 
     function zoomIn() {
@@ -160,7 +168,7 @@ window.Anatoma = window.Anatoma || {};
       const center = clientToViewBox(m.rect.left + m.cw / 2, m.rect.top + m.ch / 2);
       const next = clampScale(state.scale * 1.32);
       const ratio = next / state.scale;
-      animateTo(next, center.x - (center.x - state.tx) * ratio, center.y - (center.y - state.ty) * ratio, 200);
+      animateTo(next, center.x - (center.x - state.tx) * ratio, center.y - (center.y - state.ty) * ratio, 180);
     }
 
     function zoomOut() {
@@ -168,7 +176,7 @@ window.Anatoma = window.Anatoma || {};
       const center = clientToViewBox(m.rect.left + m.cw / 2, m.rect.top + m.ch / 2);
       const next = clampScale(state.scale / 1.32);
       const ratio = next / state.scale;
-      animateTo(next, center.x - (center.x - state.tx) * ratio, center.y - (center.y - state.ty) * ratio, 200);
+      animateTo(next, center.x - (center.x - state.tx) * ratio, center.y - (center.y - state.ty) * ratio, 180);
     }
 
     function onWheel(e) {
@@ -181,20 +189,11 @@ window.Anatoma = window.Anatoma || {};
     function onPointerDown(e) {
       if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
       cancelAnimation();
-      try {
-        svgEl.setPointerCapture(e.pointerId);
-      } catch (err) {
-        // Ignore capture errors on synthetic events
-      }
+      try { svgEl.setPointerCapture(e.pointerId); } catch (err) {}
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (pointers.size === 1) {
-        dragStart = {
-          x: e.clientX,
-          y: e.clientY,
-          tx: state.tx,
-          ty: state.ty
-        };
+        dragStart = { x: e.clientX, y: e.clientY, tx: state.tx, ty: state.ty };
         movedDuringGesture = false;
         hadMultiTouch = false;
       } else if (pointers.size === 2) {
@@ -221,9 +220,7 @@ window.Anatoma = window.Anatoma || {};
       if (pointers.size === 1 && dragStart && !hadMultiTouch) {
         const dxPx = e.clientX - dragStart.x;
         const dyPx = e.clientY - dragStart.y;
-        if (Math.hypot(dxPx, dyPx) > 7) {
-          movedDuringGesture = true;
-        }
+        if (Math.hypot(dxPx, dyPx) > 7) movedDuringGesture = true;
         if (movedDuringGesture) {
           const m = getSvgMetrics();
           const c = clampTranslation(
@@ -266,12 +263,7 @@ window.Anatoma = window.Anatoma || {};
       } else if (pointers.size === 1) {
         pinchStart = null;
         const remaining = Array.from(pointers.values())[0];
-        dragStart = {
-          x: remaining.x,
-          y: remaining.y,
-          tx: state.tx,
-          ty: state.ty
-        };
+        dragStart = { x: remaining.x, y: remaining.y, tx: state.tx, ty: state.ty };
       }
     }
 
@@ -284,20 +276,13 @@ window.Anatoma = window.Anatoma || {};
     applyTransform();
 
     return {
+      setViewBox: setViewBox,
       zoomIn: zoomIn,
       zoomOut: zoomOut,
       resetView: resetView,
       zoomToBox: zoomToBox,
       getScale: function () { return state.scale; },
-      clientToViewBox: clientToViewBox,
-      destroy: function () {
-        cancelAnimation();
-        svgEl.removeEventListener('wheel', onWheel);
-        svgEl.removeEventListener('pointerdown', onPointerDown);
-        window.removeEventListener('pointermove', onPointerMove);
-        window.removeEventListener('pointerup', onPointerUp);
-        window.removeEventListener('pointercancel', onPointerUp);
-      }
+      clientToViewBox: clientToViewBox
     };
   }
 

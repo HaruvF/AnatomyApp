@@ -1,43 +1,14 @@
 window.Anatoma = window.Anatoma || {};
 
 (function () {
-  const LAYER_ORDER = { deep: 1, intermediate: 2, superficial: 3 };
-
-  function getToneGradientId(def) {
-    const tone = def && def.tone >= 1 && def.tone <= 6 ? def.tone : 1;
-    const suffix = def && def.gradDir === 'h' ? '-h' : '';
-    return 'url(#muscle-tone-' + tone + suffix + ')';
-  }
-
-  function buildMuscleGroupMarkup(muscleId, def, side) {
-    const muscle = window.Anatoma.MUSCLE_BY_ID[muscleId];
-    if (!muscle || !def) return '';
-    const gradId = getToneGradientId(def);
-    const fiber = def.fiberPattern ? 'url(#' + def.fiberPattern + ')' : '';
-
-    const parts = def.shapes.map(function (shape) {
-      const ruleAttr = shape.fillRule ? ' fill-rule="' + shape.fillRule + '"' : '';
-      if (shape.type === 'tendon') {
-        return '<path class="muscle-tendon" d="' + shape.d + '"' + ruleAttr + ' fill="url(#tendon-grad)" stroke="#685e50" stroke-width="0.65" stroke-linejoin="round"/>';
-      }
-      const belly = '<path class="muscle-belly" d="' + shape.d + '"' + ruleAttr + ' fill="' + gradId + '" stroke="#24080a" stroke-width="1.05" stroke-linejoin="round"/>';
-      const striation = fiber
-        ? '<path class="muscle-fibers" d="' + shape.d + '"' + ruleAttr + ' fill="' + fiber + '" pointer-events="none"/>'
-        : '';
-      return belly + striation;
-    }).join('');
-
-    return (
-      '<g class="muscle-group" data-muscle-id="' + muscleId + '" data-side="' + side + '" data-layer="' + def.layer + '" data-depth="' + muscle.depthRank + '" data-surface="' + (def.surfaceVisible ? '1' : '0') + '" data-cutaway-hide="' + (def.cutawayHide ? '1' : '0') + '">' +
-      parts +
-      '</g>'
-    );
-  }
-
   function shortLabel(name) {
     return String(name || '')
       .replace(/\s*\(.*?\)\s*/g, ' ')
       .trim();
+  }
+
+  function escAttr(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   }
 
   function createRenderer(svgEl, options) {
@@ -48,46 +19,80 @@ window.Anatoma = window.Anatoma || {};
     svgEl.innerHTML = (
       A.SKELETON.getDefs() +
       '<g id="viewport-transform">' +
-        '<g id="layer-skeleton"></g>' +
-        '<g id="layer-muscles-left"></g>' +
-        '<g id="layer-muscles-right" transform="translate(600, 0) scale(-1, 1)"></g>' +
+        '<g id="layer-plates"></g>' +
+        '<g id="layer-side-mask" pointer-events="none"></g>' +
+        '<g id="layer-muscles"></g>' +
+        '<g id="layer-side-headers" pointer-events="none"></g>' +
         '<g id="layer-labels" pointer-events="none"></g>' +
         '<g id="layer-quiz-overlay" pointer-events="none"></g>' +
       '</g>'
     );
 
     const transformGroup = svgEl.querySelector('#viewport-transform');
-    const skeletonLayer = svgEl.querySelector('#layer-skeleton');
-    const leftLayer = svgEl.querySelector('#layer-muscles-left');
-    const rightLayer = svgEl.querySelector('#layer-muscles-right');
+    const platesLayer = svgEl.querySelector('#layer-plates');
+    const sideMaskLayer = svgEl.querySelector('#layer-side-mask');
+    const musclesLayer = svgEl.querySelector('#layer-muscles');
+    const sideHeadersLayer = svgEl.querySelector('#layer-side-headers');
     const labelsLayer = svgEl.querySelector('#layer-labels');
     const quizOverlay = svgEl.querySelector('#layer-quiz-overlay');
 
     function getPathsForView(view) {
-      return view === 'posterior' ? A.PATHS_POSTERIOR : A.PATHS_ANTERIOR;
+      if (view === 'posterior') return A.PATHS_POSTERIOR;
+      if (view === 'face') return A.PATHS_FACE;
+      return A.PATHS_ANTERIOR;
     }
 
     function buildView(view) {
       if (currentView === view) return;
       currentView = view;
-      skeletonLayer.innerHTML = view === 'posterior'
-        ? A.SKELETON.buildPosteriorSkeleton()
-        : A.SKELETON.buildAnteriorSkeleton();
+      const plate = A.SKELETON.getPlate(view);
+      svgEl.setAttribute('viewBox', '0 0 ' + plate.width + ' ' + plate.height);
 
+      // Photorealistic skeleton base + split-dissection musculature plate
+      platesLayer.innerHTML =
+        (plate.skeletonSrc
+          ? '<image id="plate-skeleton" href="' + plate.skeletonSrc + '" x="0" y="0" width="' + plate.width + '" height="' + plate.height + '" preserveAspectRatio="xMidYMid meet"/>'
+          : '') +
+        '<image id="plate-muscles" href="' + plate.muscleSrc + '" x="0" y="0" width="' + plate.width + '" height="' + plate.height + '" preserveAspectRatio="xMidYMid meet"/>' +
+        // Subtle midline divider cue
+        '<line x1="' + plate.midX + '" y1="16" x2="' + plate.midX + '" y2="' + (plate.height - 16) + '" stroke="#f8fafc" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="5 5" pointer-events="none"/>';
+
+      // Clickable transparent anatomical contours right on top of each real illustrated muscle
       const paths = getPathsForView(view);
-      const ids = Object.keys(paths).sort(function (a, b) {
-        const la = LAYER_ORDER[paths[a].layer] || 2;
-        const lb = LAYER_ORDER[paths[b].layer] || 2;
-        return la - lb;
+      const ids = Object.keys(paths);
+      const hitMarkup = ids.map(function (id) {
+        const def = paths[id];
+        const m = A.MUSCLE_BY_ID[id];
+        if (!def || !m) return '';
+        const ruleAttr = def.fillRule ? ' fill-rule="' + def.fillRule + '"' : '';
+        return (
+          '<g class="muscle-group" data-muscle-id="' + id + '" data-side="' + def.side + '" data-layer="' + def.layer + '" data-depth="' + m.depthRank + '">' +
+            '<path class="muscle-hit" d="' + def.d + '"' + ruleAttr + '/>' +
+          '</g>'
+        );
       });
 
-      leftLayer.innerHTML = ids.map(function (id) {
-        return buildMuscleGroupMarkup(id, paths[id], 'left');
-      }).join('');
+      // On anterior full-body view, tapping the head opens the high-detail Face & Jaw plate
+      if (view === 'anterior') {
+        hitMarkup.push(
+          '<g class="face-portal-group" data-open-face="1">' +
+            '<ellipse class="face-portal-hit" cx="400" cy="116" rx="64" ry="78"/>' +
+          '</g>'
+        );
+      }
 
-      rightLayer.innerHTML = ids.map(function (id) {
-        return buildMuscleGroupMarkup(id, paths[id], 'right');
-      }).join('');
+      musclesLayer.innerHTML = hitMarkup.join('');
+
+      // Clean top split-dissection side captions
+      sideHeadersLayer.innerHTML =
+        '<g class="split-side-caption">' +
+          '<rect x="132" y="12" width="156" height="22" rx="11" fill="#0d121a" fill-opacity="0.72" stroke="#f8fafc" stroke-opacity="0.18" stroke-width="1"/>' +
+          '<text x="210" y="27" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700" font-family="system-ui, -apple-system, sans-serif">← ' + escAttr(plate.leftLabel) + '</text>' +
+        '</g>' +
+        '<g class="split-side-caption">' +
+          '<rect x="512" y="12" width="156" height="22" rx="11" fill="#0d121a" fill-opacity="0.72" stroke="#f8fafc" stroke-opacity="0.18" stroke-width="1"/>' +
+          '<text x="590" y="27" text-anchor="middle" fill="#e2e8f0" font-size="11.5" font-weight="700" font-family="system-ui, -apple-system, sans-serif">' + escAttr(plate.rightLabel) + ' →</text>' +
+        '</g>';
     }
 
     function getStackMuscleSet(stackId) {
@@ -105,6 +110,10 @@ window.Anatoma = window.Anatoma || {};
     function renderLabels(visibleIds) {
       labelsLayer.innerHTML = '';
       const paths = getPathsForView(currentView);
+      const isFace = currentView === 'face';
+      const fontSize = isFace ? 11 : 8.6;
+      const pillH = isFace ? 18 : 14;
+      const charW = isFace ? 6.2 : 4.8;
       const items = [];
       for (let i = 0; i < visibleIds.length; i++) {
         const id = visibleIds[i];
@@ -112,13 +121,13 @@ window.Anatoma = window.Anatoma || {};
         const def = paths[id];
         if (!m || !def || !def.anchor) continue;
         const label = shortLabel(m.name);
-        const w = Math.max(30, label.length * 3.15 + 7);
+        const w = Math.max(44, label.length * charW + 10);
         const x = def.anchor.x;
         const y = def.anchor.y;
         items.push(
           '<g class="atlas-label">' +
-            '<rect x="' + (x - w / 2).toFixed(1) + '" y="' + (y - 4.8).toFixed(1) + '" width="' + w.toFixed(1) + '" height="9.2" rx="3" fill="#0b1120" fill-opacity="0.82" stroke="#f8fafc" stroke-opacity="0.28" stroke-width="0.4"/>' +
-            '<text x="' + x.toFixed(1) + '" y="' + (y + 1.8).toFixed(1) + '" text-anchor="middle" fill="#f8fafc" font-size="5.2" font-weight="600" font-family="system-ui, -apple-system, sans-serif">' + label.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>' +
+            '<rect x="' + (x - w / 2).toFixed(1) + '" y="' + (y - pillH / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + pillH + '" rx="' + (pillH / 2) + '" fill="#080d14" fill-opacity="0.86" stroke="#f8fafc" stroke-opacity="0.32" stroke-width="0.7"/>' +
+            '<text x="' + x.toFixed(1) + '" y="' + (y + fontSize * 0.35).toFixed(1) + '" text-anchor="middle" fill="#f8fafc" font-size="' + fontSize + '" font-weight="700" font-family="system-ui, -apple-system, sans-serif">' + escAttr(label) + '</text>' +
           '</g>'
         );
       }
@@ -146,160 +155,96 @@ window.Anatoma = window.Anatoma || {};
       const dx = ax - fx;
       const dy = ay - fy;
       const len = Math.hypot(dx, dy) || 1;
-      const sx = fx + (dx / len) * 9.5;
-      const sy = fy + (dy / len) * 9.5;
-      const ex = ax - (dx / len) * 4.5;
-      const ey = ay - (dy / len) * 4.5;
+      const badgeR = currentView === 'face' ? 14 : 11;
+      const sx = fx + (dx / len) * (badgeR + 1);
+      const sy = fy + (dy / len) * (badgeR + 1);
+      const ex = ax - (dx / len) * 6;
+      const ey = ay - (dy / len) * 6;
 
-      // Calm, clinical straight leader arrow (no busy bounce/pulse animation)
       quizOverlay.innerHTML =
         '<g class="quiz-pointer">' +
-          '<circle cx="' + ax + '" cy="' + ay + '" r="3.2" fill="' + color + '" stroke="#0b1120" stroke-width="1"/>' +
-          '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="#0b1120" stroke-width="3.6" stroke-linecap="round" opacity="0.72"/>' +
-          '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="' + color + '" stroke-width="1.9" stroke-linecap="round" marker-end="' + marker + '"/>' +
-          '<circle cx="' + fx + '" cy="' + fy + '" r="9" fill="' + color + '" stroke="#0b1120" stroke-width="1.5"/>' +
-          '<text x="' + fx + '" y="' + (fy + 3.6) + '" text-anchor="middle" fill="#06121f" font-size="10.5" font-weight="800" font-family="system-ui, -apple-system, sans-serif">' + badgeText + '</text>' +
+          '<circle cx="' + ax + '" cy="' + ay + '" r="4.2" fill="' + color + '" stroke="#08101c" stroke-width="1.4"/>' +
+          '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="#08101c" stroke-width="4.8" stroke-linecap="round" opacity="0.78"/>' +
+          '<line x1="' + sx.toFixed(1) + '" y1="' + sy.toFixed(1) + '" x2="' + ex.toFixed(1) + '" y2="' + ey.toFixed(1) + '" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round" marker-end="' + marker + '"/>' +
+          '<circle cx="' + fx + '" cy="' + fy + '" r="' + badgeR + '" fill="' + color + '" stroke="#08101c" stroke-width="2"/>' +
+          '<text x="' + fx + '" y="' + (fy + badgeR * 0.36).toFixed(1) + '" text-anchor="middle" fill="#06121f" font-size="' + (badgeR * 1.15).toFixed(1) + '" font-weight="800" font-family="system-ui, -apple-system, sans-serif">' + badgeText + '</text>' +
         '</g>';
     }
 
     function updateVisualState(state) {
       buildView(state.view);
+      const plate = A.SKELETON.getPlate(state.view);
+      const musclePlateEl = svgEl.querySelector('#plate-muscles');
+      const isQuiz = state.mode === 'quiz';
       const baseOpacity = typeof state.opacity === 'number' ? state.opacity : 1;
+
+      // Crossfade muscles plate smoothly down to matching skeleton
+      if (musclePlateEl) {
+        if (!isQuiz && state.layerMode === 'skeleton') {
+          musclePlateEl.style.opacity = plate.skeletonSrc ? '0' : '0.35';
+        } else {
+          musclePlateEl.style.opacity = isQuiz ? '1' : baseOpacity.toFixed(3);
+        }
+      }
+
+      // Optional side-dimming veil for Superficial-only or Deep-only focus
+      if (!isQuiz && state.layerMode === 'superficial') {
+        sideMaskLayer.innerHTML = '<rect x="' + plate.midX + '" y="0" width="' + (plate.width - plate.midX) + '" height="' + plate.height + '" fill="#0d121a" fill-opacity="0.72"/>';
+      } else if (!isQuiz && state.layerMode === 'deep') {
+        sideMaskLayer.innerHTML = '<rect x="0" y="0" width="' + plate.midX + '" height="' + plate.height + '" fill="#0d121a" fill-opacity="0.72"/>';
+      } else {
+        sideMaskLayer.innerHTML = '';
+      }
+
+      // Hide side headers only during bones-only view
+      sideHeadersLayer.style.opacity = (!isQuiz && state.layerMode === 'skeleton') ? '0' : '1';
+
       const groups = svgEl.querySelectorAll('.muscle-group');
       const selectedMuscle = state.selectedMuscleId ? A.MUSCLE_BY_ID[state.selectedMuscleId] : null;
-      const isQuiz = state.mode === 'quiz';
       const quizMuscle = isQuiz && state.quizTargetId ? A.MUSCLE_BY_ID[state.quizTargetId] : null;
       const activeStackId = !isQuiz && selectedMuscle && state.peelEnabled && selectedMuscle.stackId ? selectedMuscle.stackId : null;
       const stackSet = activeStackId ? getStackMuscleSet(activeStackId) : null;
-      const visibleLeftIds = [];
+      const labelIds = [];
 
       for (let i = 0; i < groups.length; i++) {
         const g = groups[i];
         const id = g.getAttribute('data-muscle-id');
         const side = g.getAttribute('data-side');
-        const layer = g.getAttribute('data-layer');
-        const depth = parseInt(g.getAttribute('data-depth'), 10) || 1;
-        const isSurfaceVisible = g.getAttribute('data-surface') === '1';
-        const isCutawayHide = g.getAttribute('data-cutaway-hide') === '1';
-        const m = A.MUSCLE_BY_ID[id];
 
-        g.classList.remove('muscle-selected', 'muscle-ghost', 'muscle-stack-peer', 'muscle-quiz-target', 'muscle-hover');
+        g.classList.remove('muscle-selected', 'muscle-stack-peer', 'muscle-quiz-target', 'muscle-hover');
         g.style.pointerEvents = 'auto';
-        let op = baseOpacity;
 
         if (isQuiz) {
-          if (quizMuscle) {
-            if (side === 'left') {
-              if (id === quizMuscle.id) {
-                g.classList.add('muscle-quiz-target');
-                op = 1;
-              } else if (depth < quizMuscle.depthRank) {
-                g.classList.add('muscle-ghost');
-                op = 0.08;
-              } else if (depth > quizMuscle.depthRank) {
-                op = quizMuscle.stackId && m && m.stackId === quizMuscle.stackId ? 0.14 : 0;
-              } else if (quizMuscle.stackId && m && m.stackId === quizMuscle.stackId) {
-                op = 0.65;
-              } else if (layer === 'superficial' || isSurfaceVisible) {
-                op = 0.42;
-              } else {
-                op = 0.0;
-              }
-            } else {
-              op = layer === 'superficial' || isSurfaceVisible ? 0.34 : 0;
-            }
-          } else {
-            op = (layer === 'superficial' || isSurfaceVisible) ? 0.5 * baseOpacity : 0;
-          }
           g.style.pointerEvents = 'none';
-        } else if (activeStackId && stackSet) {
-          // Focused Stack Peeling: show selected layer + peers cleanly, ghost covering, hide buried
-          if (id === selectedMuscle.id) {
-            g.classList.add('muscle-selected');
-            op = 1;
-          } else if (stackSet.has(id)) {
-            if (depth < selectedMuscle.depthRank) {
-              g.classList.add('muscle-ghost');
-              op = 0.10;
-              g.style.pointerEvents = 'none';
-            } else if (depth > selectedMuscle.depthRank) {
-              op = 0.08;
-              g.style.pointerEvents = 'none';
-            } else {
-              g.classList.add('muscle-stack-peer');
-              op = Math.max(0.55, 0.86 * baseOpacity);
-            }
-          } else {
-            if (layer === 'superficial' || isSurfaceVisible) {
-              op = Math.max(0.16, 0.24 * baseOpacity);
-            } else {
-              op = 0;
-              g.style.pointerEvents = 'none';
-            }
+          if (quizMuscle && id === quizMuscle.id) {
+            g.classList.add('muscle-quiz-target');
           }
         } else {
-          // Global Layer Modes (prevents buried deep muscles bleeding through superficial view!)
-          if (state.layerMode === 'cutaway') {
-            if (side === 'left') {
-              if (layer !== 'superficial' && !isSurfaceVisible) {
-                op = 0;
-                g.style.pointerEvents = 'none';
-              }
-            } else {
-              // Right side cutaway peels superficial & blocking intermediate muscles cleanly
-              if (layer === 'superficial') {
-                g.classList.add('muscle-ghost');
-                op = 0.06;
-                g.style.pointerEvents = 'none';
-              } else if (isCutawayHide) {
-                op = 0;
-                g.style.pointerEvents = 'none';
-              }
-            }
-          } else if (state.layerMode === 'superficial') {
-            if (layer !== 'superficial' && !isSurfaceVisible) {
-              op = 0;
-              g.style.pointerEvents = 'none';
-            }
-          } else if (state.layerMode === 'intermediate') {
-            if (layer === 'superficial') {
-              g.classList.add('muscle-ghost');
-              op = 0.08;
-              g.style.pointerEvents = 'none';
-            } else if (layer === 'deep') {
-              op = 0.14;
-              g.style.pointerEvents = 'none';
-            }
-          } else if (state.layerMode === 'deep') {
-            if (layer === 'superficial' || layer === 'intermediate') {
-              g.classList.add('muscle-ghost');
-              op = 0.07;
-              g.style.pointerEvents = 'none';
-            }
-          } else if (state.layerMode === 'skeleton') {
-            op = 0.04;
+          if (state.layerMode === 'skeleton') {
             g.style.pointerEvents = 'none';
+          } else if (state.layerMode === 'superficial' && side === 'right') {
+            g.style.pointerEvents = 'none';
+          } else if (state.layerMode === 'deep' && side === 'left') {
+            g.style.pointerEvents = 'none';
+          } else {
+            labelIds.push(id);
           }
 
           if (selectedMuscle && id === selectedMuscle.id) {
             g.classList.add('muscle-selected');
-            op = 1;
             g.style.pointerEvents = 'auto';
+          } else if (activeStackId && stackSet && stackSet.has(id)) {
+            g.classList.add('muscle-stack-peer');
           }
-        }
 
-        if (state.hoveredMuscleId && id === state.hoveredMuscleId && !isQuiz && !g.classList.contains('muscle-ghost') && op > 0.05) {
-          g.classList.add('muscle-hover');
-        }
-
-        g.style.opacity = op.toFixed(3);
-        if (side === 'left' && op >= 0.45 && !g.classList.contains('muscle-ghost')) {
-          visibleLeftIds.push(id);
+          if (state.hoveredMuscleId && id === state.hoveredMuscleId && g.style.pointerEvents !== 'none') {
+            g.classList.add('muscle-hover');
+          }
         }
       }
 
-      if (!isQuiz && state.showLabels) {
-        renderLabels(visibleLeftIds);
+      if (!isQuiz && state.showLabels && state.layerMode !== 'skeleton') {
+        renderLabels(labelIds);
       } else {
         labelsLayer.innerHTML = '';
       }
@@ -319,7 +264,7 @@ window.Anatoma = window.Anatoma || {};
       if (!muscleId || isQuiz) return;
       const matches = svgEl.querySelectorAll('.muscle-group[data-muscle-id="' + muscleId + '"]');
       for (let j = 0; j < matches.length; j++) {
-        if (!matches[j].classList.contains('muscle-ghost') && parseFloat(matches[j].style.opacity || '1') > 0.05) {
+        if (matches[j].style.pointerEvents !== 'none') {
           matches[j].classList.add('muscle-hover');
         }
       }

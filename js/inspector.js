@@ -40,13 +40,13 @@ window.Anatoma = window.Anatoma || {};
           '<div id="search-results" class="search-results hidden"></div>' +
         '</div>' +
         '<div class="welcome-card">' +
-          '<div class="welcome-eyebrow">Interactive Anatomy Atlas</div>' +
-          '<h2 class="welcome-title">Tap any muscle to inspect &amp; peel stacked layers</h2>' +
-          '<p class="welcome-text">Explore ' + totalCount + ' muscles including all <strong>' + pdfCount + ' lower-extremity muscles</strong> from <em>Muscles 2.pdf</em>, plus upper arm, forearm flexors/extensors, trunk, and head &amp; neck.</p>' +
+          '<div class="welcome-eyebrow">Photorealistic Split-Layer Atlas</div>' +
+          '<h2 class="welcome-title">Tap any muscle to inspect &amp; compare stacked layers</h2>' +
+          '<p class="welcome-text">Explore ' + totalCount + ' muscles across <strong>Anterior</strong>, <strong>Posterior</strong>, and high-detail <strong>Face &amp; Jaw</strong> plates — including all <strong>' + pdfCount + ' lower-extremity muscles</strong> from <em>Muscles 2.pdf</em>.</p>' +
           '<div class="welcome-tips">' +
-            '<div class="tip-row"><span class="tip-dot"></span><span><strong>Cutaway View:</strong> Left side shows superficial muscles; right side reveals deep layers.</span></div>' +
-            '<div class="tip-row"><span class="tip-dot"></span><span><strong>Stacked Zones:</strong> Tapping any stacked muscle zooms in and peels away covering layers.</span></div>' +
-            '<div class="tip-row"><span class="tip-dot"></span><span><strong>Quiz Mode:</strong> Pick an area (like Arm or Lower Extremity) to practice spotter arrows with rotating O/I/N/F questions.</span></div>' +
+            '<div class="tip-row"><span class="tip-dot"></span><span><strong>Split Dissection:</strong> Left side shows the Superficial layer; Right side exposes Deep muscles side-by-side.</span></div>' +
+            '<div class="tip-row"><span class="tip-dot"></span><span><strong>Muscles ↔ Bones:</strong> Drag the Muscles slider or tap Bones to crossfade smoothly to the skeleton.</span></div>' +
+            '<div class="tip-row"><span class="tip-dot"></span><span><strong>Quiz Mode:</strong> Pick any area (e.g. Arm, Lower Extremity, or Face) for arrow spotter questions.</span></div>' +
           '</div>' +
         '</div>' +
         '<div class="section-heading">Explore Stacked Regions</div>' +
@@ -127,13 +127,13 @@ window.Anatoma = window.Anatoma || {};
               '<h3 class="stack-title">' + esc(stack.name) + '</h3>' +
             '</div>' +
             '<button type="button" class="peel-toggle-btn' + (peelEnabled ? ' is-on' : '') + '" id="peel-toggle-btn">' +
-              (peelEnabled ? 'Peel ON' : 'Peel OFF') +
+              (peelEnabled ? 'Stack Outlines ON' : 'Stack Outlines OFF') +
             '</button>' +
           '</div>' +
           '<p class="stack-summary">' + esc(stack.summary) + '</p>' +
           '<div class="stack-steppers">' +
-            '<button type="button" class="stepper-btn" id="step-superficial-btn"' + (hasPrev ? '' : ' disabled') + '>↑ More Superficial</button>' +
-            '<button type="button" class="stepper-btn" id="step-deep-btn"' + (hasNext ? '' : ' disabled') + '>↓ Peel Deeper</button>' +
+            '<button type="button" class="stepper-btn" id="step-superficial-btn"' + (hasPrev ? '' : ' disabled') + '>↑ Superficial</button>' +
+            '<button type="button" class="stepper-btn" id="step-deep-btn"' + (hasNext ? '' : ' disabled') + '>↓ Deeper Layer</button>' +
           '</div>' +
           '<div class="stack-diagram">' +
             layersHtml +

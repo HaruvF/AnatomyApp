@@ -35,7 +35,7 @@
     <main class="workspace">
       <!-- Interactive Canvas -->
       <section class="canvas-stage" aria-label="Interactive human musculoskeletal diagram">
-        <svg id="anatomy-svg" viewBox="0 0 600 1200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Anatomical skeleton with interactive layered muscles"></svg>
+        <svg id="anatomy-svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Anatomical skeleton with interactive layered muscles"></svg>
 
         <!-- Region Quick-Zoom Strip -->
         <div class="region-strip" id="region-strip" aria-label="Quick zoom regions"></div>
@@ -45,6 +45,7 @@
           <div class="view-toggle" role="group" aria-label="Body view">
             <button type="button" class="view-btn is-active" data-view-btn="anterior">Anterior</button>
             <button type="button" class="view-btn" data-view-btn="posterior">Posterior</button>
+            <button type="button" class="view-btn" data-view-btn="face">Face</button>
           </div>
           <div class="zoom-toolbar" role="group" aria-label="Zoom controls">
             <button type="button" class="zoom-btn" id="zoom-out-btn" aria-label="Zoom out">−</button>
@@ -57,16 +58,15 @@
         <!-- Layer Depth, Labels & Opacity Floating Bar (Explore Mode) -->
         <div class="explore-floating-controls" id="explore-floating-controls">
           <div class="layer-controls" id="layer-controls" role="group" aria-label="Muscle depth layer">
-            <button type="button" class="layer-btn is-active" data-layer-btn="cutaway">Cutaway</button>
+            <button type="button" class="layer-btn is-active" data-layer-btn="split">Split</button>
             <button type="button" class="layer-btn" data-layer-btn="superficial">Superficial</button>
-            <button type="button" class="layer-btn" data-layer-btn="intermediate">Mid</button>
             <button type="button" class="layer-btn" data-layer-btn="deep">Deep</button>
             <button type="button" class="layer-btn" data-layer-btn="skeleton">Bones</button>
           </div>
           <button type="button" class="layer-btn labels-toggle-btn" id="labels-toggle-btn" aria-pressed="false" title="Show anatomical labels">Labels</button>
-          <label class="opacity-control" title="Muscle opacity">
-            <span>Opacity</span>
-            <input type="range" id="opacity-slider" min="15" max="100" value="100"/>
+          <label class="opacity-control" title="Crossfade muscles to skeleton">
+            <span>Muscles</span>
+            <input type="range" id="opacity-slider" min="0" max="100" value="100"/>
           </label>
         </div>
 
@@ -115,6 +115,7 @@
   <script defer src="js/svg/skeleton.js"></script>
   <script defer src="js/svg/paths-anterior.js"></script>
   <script defer src="js/svg/paths-posterior.js"></script>
+  <script defer src="js/svg/paths-face.js"></script>
   <script defer src="js/viewport.js"></script>
   <script defer src="js/renderer.js"></script>
   <script defer src="js/inspector.js"></script>

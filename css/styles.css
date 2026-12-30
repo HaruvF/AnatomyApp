@@ -1,6 +1,6 @@
 :root {
   --bg: #0d121a;
-  --bg-canvas: radial-gradient(circle at 50% 35%, #172132 0%, #0d121a 72%);
+  --bg-canvas: #0d121a;
   --surface: #151c27;
   --surface-2: #1c2635;
   --surface-glass: rgba(21, 28, 39, 0.86);
@@ -21,7 +21,7 @@
 
 [data-theme="light"] {
   --bg: #f1f5f9;
-  --bg-canvas: radial-gradient(circle at 50% 30%, #ffffff 0%, #e5ecf4 76%);
+  --bg-canvas: #0d121a;
   --surface: #ffffff;
   --surface-2: #f1f5f9;
   --surface-glass: rgba(255, 255, 255, 0.90);
@@ -212,47 +212,71 @@ button {
   cursor: grabbing;
 }
 
-/* SVG Interactive States — preserve realistic striations & shading */
+/* SVG Interactive Overlays on Photorealistic Split-Dissection Plates */
+#plate-muscles {
+  transition: opacity 200ms ease;
+}
+
 .muscle-group {
   cursor: pointer;
-  transition: opacity 180ms ease;
 }
 
-.muscle-group.muscle-hover .muscle-belly {
-  stroke: #fef08a;
-  stroke-width: 1.55;
-  filter: brightness(1.08);
+.muscle-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: fill 150ms ease, stroke 150ms ease;
 }
 
-.muscle-group.muscle-selected .muscle-belly {
+.muscle-group.muscle-hover .muscle-hit {
+  fill: rgba(251, 191, 36, 0.22);
   stroke: #fbbf24;
-  stroke-width: 1.85;
-  filter: brightness(1.16) saturate(1.12);
+  stroke-width: 2.2;
+}
+
+.muscle-group.muscle-selected .muscle-hit {
+  fill: rgba(251, 191, 36, 0.30);
+  stroke: #fbbf24;
+  stroke-width: 2.8;
 }
 
 .muscle-group.muscle-selected {
   filter: url(#glow-select);
 }
 
-.muscle-group.muscle-stack-peer .muscle-belly {
-  stroke: rgba(254, 243, 199, 0.52);
-  stroke-width: 0.95;
+.muscle-group.muscle-stack-peer .muscle-hit {
+  fill: rgba(251, 191, 36, 0.08);
+  stroke: rgba(253, 224, 71, 0.72);
+  stroke-width: 1.45;
+  stroke-dasharray: 5 3.5;
 }
 
-.muscle-group.muscle-ghost .muscle-belly {
-  stroke: var(--text);
-  stroke-width: 0.65;
-  stroke-dasharray: 3.5 3;
-}
-
-.muscle-group.muscle-quiz-target .muscle-belly {
+.muscle-group.muscle-quiz-target .muscle-hit {
+  fill: rgba(56, 189, 248, 0.28);
   stroke: #38bdf8;
-  stroke-width: 2.0;
-  filter: brightness(1.18) saturate(1.1);
+  stroke-width: 3.0;
 }
 
 .muscle-group.muscle-quiz-target {
   filter: url(#glow-quiz);
+}
+
+.face-portal-group {
+  cursor: pointer;
+}
+
+.face-portal-hit {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+
+.face-portal-group:hover .face-portal-hit {
+  fill: rgba(56, 189, 248, 0.14);
+  stroke: rgba(56, 189, 248, 0.8);
+  stroke-dasharray: 5 4;
 }
 
 .labels-toggle-btn {

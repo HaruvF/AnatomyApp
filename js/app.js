@@ -1,0 +1,383 @@
+window.Anatoma = window.Anatoma || {};
+
+(function () {
+  function init() {
+    const A = window.Anatoma;
+    const svgEl = document.getElementById('anatomy-svg');
+    const panelBody = document.getElementById('panel-body');
+    const sidePanel = document.getElementById('side-panel');
+    const sheetHandle = document.getElementById('sheet-handle');
+    const tooltipEl = document.getElementById('hover-tooltip');
+    const zoomReadout = document.getElementById('zoom-readout');
+    const refOpenBtn = document.getElementById('ref-open-btn');
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const regionStrip = document.getElementById('region-strip');
+    const opacitySlider = document.getElementById('opacity-slider');
+    const layerGroup = document.getElementById('layer-controls');
+    const exploreControls = document.getElementById('explore-floating-controls');
+
+    const appState = {
+      mode: 'explore',          // 'explore' | 'quiz'
+      view: 'anterior',         // 'anterior' | 'posterior'
+      layerMode: 'cutaway',     // 'cutaway' | 'superficial' | 'intermediate' | 'deep' | 'skeleton'
+      opacity: 1,
+      selectedMuscleId: null,
+      peelEnabled: true,
+      hoveredMuscleId: null,
+      quizTargetId: null,
+      quizAnswerState: null,    // 'pending' | 'correct' | 'wrong'
+      sheetState: 'peek'        // 'peek' | 'half' | 'full' (mobile only)
+    };
+
+    // Theme persistence
+    const savedTheme = (function () {
+      try { return localStorage.getItem('anatoma-theme'); } catch (e) { return null; }
+    })();
+    if (savedTheme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+    function syncThemeIcon() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      themeToggleBtn.textContent = isLight ? '☾' : '☀';
+      themeToggleBtn.title = isLight ? 'Switch to Dark Theme' : 'Switch to Light Theme';
+    }
+    syncThemeIcon();
+
+    themeToggleBtn.addEventListener('click', function () {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        try { localStorage.setItem('anatoma-theme', 'dark'); } catch (e) {}
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        try { localStorage.setItem('anatoma-theme', 'light'); } catch (e) {}
+      }
+      syncThemeIcon();
+    });
+
+    function setMobileSheet(next) {
+      appState.sheetState = next;
+      sidePanel.classList.remove('sheet-peek', 'sheet-half', 'sheet-full');
+      sidePanel.classList.add('sheet-' + next);
+    }
+    setMobileSheet('peek');
+
+    function getBottomObstructionPx() {
+      if (window.innerWidth >= 900) return 0;
+      if (appState.sheetState === 'full') return Math.round(window.innerHeight * 0.72);
+      if (appState.sheetState === 'half') return Math.round(window.innerHeight * 0.48);
+      return 92;
+    }
+
+    const renderer = A.createRenderer(svgEl, { initialView: appState.view });
+
+    function refreshCanvas() {
+      renderer.updateVisualState(appState);
+      syncViewButtons();
+      syncLayerButtons();
+      refOpenBtn.disabled = appState.mode === 'quiz';
+      refOpenBtn.title = appState.mode === 'quiz' ? 'Reference plates hidden during Quiz' : 'View Reference Plates';
+      exploreControls.classList.toggle('is-hidden', appState.mode === 'quiz');
+    }
+
+    function selectMuscle(muscleId, opts) {
+      const options = opts || {};
+      const muscle = A.MUSCLE_BY_ID[muscleId];
+      if (!muscle) return;
+
+      appState.selectedMuscleId = muscleId;
+      appState.peelEnabled = true;
+
+      if (options.switchView !== false) {
+        const hasInCurrent = Boolean(renderer.getPathData(appState.view, muscleId));
+        if (!hasInCurrent) {
+          appState.view = muscle.primaryView;
+        }
+      }
+
+      if (window.innerWidth < 900 && appState.sheetState === 'peek') {
+        setMobileSheet('half');
+      }
+
+      refreshCanvas();
+      inspector.renderMuscle(muscle, { peelEnabled: appState.peelEnabled });
+
+      if (!options.keepZoom) {
+        const pData = renderer.getPathData(appState.view, muscleId) || renderer.getPathData(muscle.primaryView, muscleId);
+        if (muscle.stackId && A.STACKS[muscle.stackId] && A.STACKS[muscle.stackId].view === appState.view) {
+          viewport.zoomToBox(A.STACKS[muscle.stackId].zoomBox, { maxScale: 3.4 });
+        } else if (pData && pData.zoomBox) {
+          viewport.zoomToBox(pData.zoomBox, { maxScale: 3.6 });
+        }
+      }
+    }
+
+    function clearSelection() {
+      appState.selectedMuscleId = null;
+      appState.peelEnabled = true;
+      refreshCanvas();
+      inspector.renderWelcome();
+      viewport.resetView();
+    }
+
+    const viewport = A.createViewport(svgEl, renderer.transformGroup, {
+      getBottomObstructionPx: getBottomObstructionPx,
+      onZoomChange: function (s) {
+        zoomReadout.textContent = Math.round(s * 100) + '%';
+      },
+      onTap: function (targetEl) {
+        if (appState.mode === 'quiz') return;
+        const group = targetEl && targetEl.closest ? targetEl.closest('.muscle-group') : null;
+        if (group) {
+          const mid = group.getAttribute('data-muscle-id');
+          if (mid) {
+            selectMuscle(mid);
+          }
+        }
+      }
+    });
+
+    const inspector = A.createInspector(panelBody, {
+      onSelectMuscle: function (id, opts) {
+        selectMuscle(id, opts);
+      },
+      onSearchJump: function (id) {
+        const m = A.MUSCLE_BY_ID[id];
+        if (!m) return;
+        appState.mode = 'explore';
+        appState.view = m.primaryView;
+        selectMuscle(id, { switchView: false, keepZoom: false });
+      },
+      onOpenStack: function (stackId) {
+        const st = A.STACKS[stackId];
+        if (!st) return;
+        appState.view = st.view;
+        const firstId = st.layers[0] && st.layers[0].muscleIds[0];
+        if (firstId) {
+          selectMuscle(firstId, { switchView: false, keepZoom: true });
+        }
+        viewport.zoomToBox(st.zoomBox, { maxScale: 3.2 });
+      },
+      onFocusMuscle: function (id) {
+        const m = A.MUSCLE_BY_ID[id];
+        if (!m) return;
+        const pData = renderer.getPathData(appState.view, id);
+        if (pData && pData.zoomBox) {
+          viewport.zoomToBox(pData.zoomBox, { maxScale: 4.2 });
+        }
+      },
+      onTogglePeel: function () {
+        appState.peelEnabled = !appState.peelEnabled;
+        refreshCanvas();
+        if (appState.selectedMuscleId) {
+          inspector.renderMuscle(A.MUSCLE_BY_ID[appState.selectedMuscleId], { peelEnabled: appState.peelEnabled });
+        }
+      },
+      onClearSelection: clearSelection,
+      onHoverMuscle: function (id) {
+        renderer.setHoverMuscle(id, appState.mode === 'quiz');
+      }
+    });
+
+    const quiz = A.QUIZ.createQuizController(panelBody, {
+      onQuizQuestion: function (muscle, state) {
+        appState.quizTargetId = muscle.id;
+        appState.quizAnswerState = state;
+        appState.view = muscle.primaryView;
+        if (window.innerWidth < 900) {
+          setMobileSheet('half');
+        }
+        refreshCanvas();
+        const pData = renderer.getPathData(muscle.primaryView, muscle.id);
+        if (pData && pData.zoomBox) {
+          viewport.zoomToBox(pData.zoomBox, { maxScale: 4.2, paddingPx: 26 });
+        }
+      },
+      onQuizAnswer: function (muscle, isCorrect) {
+        appState.quizAnswerState = isCorrect ? 'correct' : 'wrong';
+        refreshCanvas();
+      },
+      onQuizClear: function () {
+        appState.quizTargetId = null;
+        appState.quizAnswerState = null;
+        refreshCanvas();
+        viewport.resetView();
+      }
+    });
+
+    function switchMode(nextMode) {
+      if (appState.mode === nextMode) return;
+      appState.mode = nextMode;
+      tooltipEl.classList.add('hidden');
+      inspector.closeRefModal();
+
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      for (let i = 0; i < modeBtns.length; i++) {
+        modeBtns[i].classList.toggle('is-active', modeBtns[i].getAttribute('data-mode') === nextMode);
+      }
+
+      if (nextMode === 'quiz') {
+        appState.selectedMuscleId = null;
+        appState.quizTargetId = null;
+        appState.quizAnswerState = null;
+        if (window.innerWidth < 900) setMobileSheet('half');
+        refreshCanvas();
+        quiz.renderSetup();
+      } else {
+        appState.quizTargetId = null;
+        appState.quizAnswerState = null;
+        refreshCanvas();
+        inspector.renderWelcome();
+        viewport.resetView();
+      }
+    }
+
+    function syncViewButtons() {
+      const btns = document.querySelectorAll('[data-view-btn]');
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('is-active', btns[i].getAttribute('data-view-btn') === appState.view);
+      }
+    }
+
+    function syncLayerButtons() {
+      const btns = document.querySelectorAll('[data-layer-btn]');
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('is-active', btns[i].getAttribute('data-layer-btn') === appState.layerMode);
+      }
+    }
+
+    // Populate region quick-zoom pills
+    regionStrip.innerHTML = A.REGIONS.map(function (r) {
+      return '<button type="button" class="region-pill" data-region-id="' + r.id + '">' + r.label + '</button>';
+    }).join('');
+    const regionBtns = regionStrip.querySelectorAll('.region-pill');
+    for (let i = 0; i < regionBtns.length; i++) {
+      regionBtns[i].addEventListener('click', function () {
+        const rid = this.getAttribute('data-region-id');
+        const reg = A.REGIONS.find(function (r) { return r.id === rid; });
+        if (!reg) return;
+        if (reg.defaultView) appState.view = reg.defaultView;
+        if (rid === 'full-body') {
+          appState.selectedMuscleId = null;
+          if (appState.mode === 'explore') inspector.renderWelcome();
+          refreshCanvas();
+          viewport.resetView();
+        } else {
+          refreshCanvas();
+          viewport.zoomToBox(reg.zoomBox, { maxScale: 3.4 });
+        }
+      });
+    }
+
+    // Mode toggle buttons
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    for (let i = 0; i < modeBtns.length; i++) {
+      modeBtns[i].addEventListener('click', function () {
+        switchMode(this.getAttribute('data-mode'));
+      });
+    }
+
+    // Anterior / Posterior view buttons
+    const viewBtns = document.querySelectorAll('[data-view-btn]');
+    for (let i = 0; i < viewBtns.length; i++) {
+      viewBtns[i].addEventListener('click', function () {
+        if (appState.mode === 'quiz' && quiz.isActive()) return;
+        appState.view = this.getAttribute('data-view-btn');
+        refreshCanvas();
+      });
+    }
+
+    // Layer depth segmented buttons
+    const layerBtns = layerGroup.querySelectorAll('[data-layer-btn]');
+    for (let i = 0; i < layerBtns.length; i++) {
+      layerBtns[i].addEventListener('click', function () {
+        appState.layerMode = this.getAttribute('data-layer-btn');
+        // Turning off stack-peel temporarily so user sees the requested global depth view
+        if (appState.selectedMuscleId) {
+          appState.peelEnabled = false;
+          inspector.renderMuscle(A.MUSCLE_BY_ID[appState.selectedMuscleId], { peelEnabled: false });
+        }
+        refreshCanvas();
+      });
+    }
+
+    opacitySlider.addEventListener('input', function () {
+      appState.opacity = parseFloat(this.value) / 100;
+      refreshCanvas();
+    });
+
+    // Zoom toolbar
+    document.getElementById('zoom-in-btn').addEventListener('click', function () { viewport.zoomIn(); });
+    document.getElementById('zoom-out-btn').addEventListener('click', function () { viewport.zoomOut(); });
+    document.getElementById('zoom-reset-btn').addEventListener('click', function () { viewport.resetView(); });
+
+    // Reference modal
+    refOpenBtn.addEventListener('click', function () {
+      if (appState.mode === 'quiz') return;
+      inspector.openRefModal();
+    });
+
+    // Mobile sheet handle cycling
+    sheetHandle.addEventListener('click', function () {
+      if (appState.sheetState === 'peek') setMobileSheet('half');
+      else if (appState.sheetState === 'half') setMobileSheet('full');
+      else setMobileSheet('peek');
+    });
+
+    // Desktop hover tooltip (Explore mode only — strictly hidden in Quiz mode)
+    svgEl.addEventListener('pointermove', function (e) {
+      if (appState.mode === 'quiz' || e.pointerType === 'touch') {
+        tooltipEl.classList.add('hidden');
+        return;
+      }
+      const group = e.target && e.target.closest ? e.target.closest('.muscle-group') : null;
+      if (!group || group.classList.contains('muscle-ghost')) {
+        tooltipEl.classList.add('hidden');
+        if (appState.hoveredMuscleId) {
+          appState.hoveredMuscleId = null;
+          renderer.setHoverMuscle(null, false);
+        }
+        return;
+      }
+      const mid = group.getAttribute('data-muscle-id');
+      const m = A.MUSCLE_BY_ID[mid];
+      if (!m) return;
+      if (appState.hoveredMuscleId !== mid) {
+        appState.hoveredMuscleId = mid;
+        renderer.setHoverMuscle(mid, false);
+      }
+      tooltipEl.textContent = m.name + ' · ' + m.layer.charAt(0).toUpperCase() + m.layer.slice(1);
+      tooltipEl.style.left = (e.clientX + 14) + 'px';
+      tooltipEl.style.top = (e.clientY - 10) + 'px';
+      tooltipEl.classList.remove('hidden');
+    });
+
+    svgEl.addEventListener('pointerleave', function () {
+      tooltipEl.classList.add('hidden');
+      appState.hoveredMuscleId = null;
+      renderer.setHoverMuscle(null, false);
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', function (e) {
+      if (appState.mode === 'quiz') {
+        quiz.handleKeydown(e);
+      } else if (e.key === 'Escape') {
+        inspector.closeRefModal();
+      }
+    });
+
+    // Initial boot
+    refreshCanvas();
+    inspector.renderWelcome();
+    requestAnimationFrame(function () {
+      viewport.resetView(0);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

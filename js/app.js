@@ -8,6 +8,7 @@ window.Anatoma = window.Anatoma || {};
     const sidePanel = document.getElementById('side-panel');
     const sheetHandle = document.getElementById('sheet-handle');
     const tooltipEl = document.getElementById('hover-tooltip');
+    const musclePopupEl = document.getElementById('muscle-popup');
     const zoomReadout = document.getElementById('zoom-readout');
     const refOpenBtn = document.getElementById('ref-open-btn');
     const themeToggleBtn = document.getElementById('theme-toggle-btn');
@@ -68,6 +69,9 @@ window.Anatoma = window.Anatoma || {};
       if (window.innerWidth >= 900) return 0;
       if (appState.sheetState === 'full') return Math.round(window.innerHeight * 0.72);
       if (appState.sheetState === 'half') return Math.round(window.innerHeight * 0.48);
+      if (musclePopupEl && !musclePopupEl.classList.contains('hidden')) {
+        return Math.round(window.innerHeight * 0.52);
+      }
       return 92;
     }
 
@@ -82,6 +86,7 @@ window.Anatoma = window.Anatoma || {};
         if (appState.mode === 'quiz') return;
         const facePortal = targetEl && targetEl.closest ? targetEl.closest('.face-portal-group') : null;
         if (facePortal) {
+          hideMusclePopup();
           switchView('face', true);
           return;
         }
@@ -90,7 +95,12 @@ window.Anatoma = window.Anatoma || {};
           const mid = group.getAttribute('data-muscle-id');
           if (mid) {
             selectMuscle(mid);
+            return;
           }
+        }
+        // Tapping empty background dismisses floating popup
+        if (musclePopupEl && !musclePopupEl.classList.contains('hidden')) {
+          hideMusclePopup();
         }
       }
     });
@@ -110,11 +120,97 @@ window.Anatoma = window.Anatoma || {};
       exploreControls.classList.toggle('is-hidden', appState.mode === 'quiz');
     }
 
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function hideMusclePopup() {
+      if (!musclePopupEl) return;
+      musclePopupEl.classList.add('hidden');
+      musclePopupEl.innerHTML = '';
+    }
+
+    function showMusclePopup(muscle, pathData) {
+      if (!musclePopupEl || !muscle || appState.mode === 'quiz') {
+        hideMusclePopup();
+        return;
+      }
+      const isNameFuncOnly = muscle.fieldsMode === 'name-function';
+      const side = pathData && pathData.side === 'right' ? 'right' : 'left';
+      const sideLabel = side === 'right' ? 'Deep (Right)' : 'Superficial (Left)';
+      const stack = muscle.stackId && A.STACKS[muscle.stackId] ? A.STACKS[muscle.stackId] : null;
+
+      // Place popup on the opposite side of the tapped muscle on desktop so it never obscures it
+      musclePopupEl.classList.remove('pos-left', 'pos-right');
+      musclePopupEl.classList.add(side === 'left' ? 'pos-right' : 'pos-left');
+
+      const fieldsHtml = isNameFuncOnly
+        ? '<div class="mp-row mp-func"><span class="mp-lbl">Function</span><span class="mp-val">' + escHtml(muscle.function) + '</span></div>'
+        : '<div class="mp-row mp-nerve"><span class="mp-lbl">Innervation</span><span class="mp-val">' + escHtml(muscle.innervation) + '</span></div>' +
+          '<div class="mp-row"><span class="mp-lbl">Origin</span><span class="mp-val">' + escHtml(muscle.origin) + '</span></div>' +
+          '<div class="mp-row"><span class="mp-lbl">Insertion</span><span class="mp-val">' + escHtml(muscle.insertion) + '</span></div>' +
+          '<div class="mp-row mp-func"><span class="mp-lbl">Function</span><span class="mp-val">' + escHtml(muscle.function) + '</span></div>';
+
+      musclePopupEl.innerHTML =
+        '<div class="mp-header">' +
+          '<div class="mp-title-wrap">' +
+            '<h3 class="mp-title">' + escHtml(muscle.name) + '</h3>' +
+            '<div class="mp-meta">' + escHtml(muscle.compartment) + ' · ' + escHtml(sideLabel) + '</div>' +
+          '</div>' +
+          '<button type="button" class="mp-close" id="mp-close-btn" aria-label="Close popup">✕</button>' +
+        '</div>' +
+        '<div class="mp-body">' + fieldsHtml + '</div>' +
+        '<div class="mp-footer">' +
+          (stack
+            ? '<button type="button" class="mp-action-btn" id="mp-stack-btn">Layers (' + stack.layers.length + ')</button>'
+            : '') +
+          '<button type="button" class="mp-action-btn" id="mp-zoom-btn">Zoom In</button>' +
+        '</div>';
+
+      musclePopupEl.classList.remove('hidden');
+
+      const closeBtn = musclePopupEl.querySelector('#mp-close-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          hideMusclePopup();
+        });
+      }
+      const zoomBtn = musclePopupEl.querySelector('#mp-zoom-btn');
+      if (zoomBtn) {
+        zoomBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (pathData && pathData.zoomBox) {
+            viewport.zoomToBox(pathData.zoomBox, { maxScale: 4.0 });
+          }
+        });
+      }
+      const stackBtn = musclePopupEl.querySelector('#mp-stack-btn');
+      if (stackBtn) {
+        stackBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (window.innerWidth < 900) {
+            hideMusclePopup();
+            setMobileSheet('half');
+          }
+          const stackEl = panelBody.querySelector('.stack-explorer');
+          if (stackEl && stackEl.scrollIntoView) {
+            stackEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      }
+    }
+
     function switchView(nextView, shouldReset) {
       const changed = appState.view !== nextView;
       appState.view = nextView;
       if (changed && appState.selectedMuscleId && !renderer.getPathData(nextView, appState.selectedMuscleId)) {
         appState.selectedMuscleId = null;
+        hideMusclePopup();
         if (appState.mode === 'explore') inspector.renderWelcome();
       }
       refreshCanvas();
@@ -143,15 +239,13 @@ window.Anatoma = window.Anatoma || {};
         }
       }
 
-      if (window.innerWidth < 900 && appState.sheetState === 'peek') {
-        setMobileSheet('half');
-      }
-
       refreshCanvas();
       inspector.renderMuscle(muscle, { peelEnabled: appState.peelEnabled });
 
+      const pData = renderer.getPathData(appState.view, muscleId) || renderer.getPathData(muscle.primaryView, muscleId);
+      showMusclePopup(muscle, pData);
+
       if (!options.keepZoom) {
-        const pData = renderer.getPathData(appState.view, muscleId) || renderer.getPathData(muscle.primaryView, muscleId);
         if (muscle.stackId && A.STACKS[muscle.stackId] && A.STACKS[muscle.stackId].view === appState.view) {
           viewport.zoomToBox(A.STACKS[muscle.stackId].zoomBox, { maxScale: 3.1 });
         } else if (pData && pData.zoomBox) {
@@ -163,6 +257,7 @@ window.Anatoma = window.Anatoma || {};
     function clearSelection() {
       appState.selectedMuscleId = null;
       appState.peelEnabled = true;
+      hideMusclePopup();
       refreshCanvas();
       inspector.renderWelcome();
       viewport.resetView();
@@ -253,6 +348,7 @@ window.Anatoma = window.Anatoma || {};
         appState.selectedMuscleId = null;
         appState.quizTargetId = null;
         appState.quizAnswerState = null;
+        hideMusclePopup();
         if (window.innerWidth < 900) setMobileSheet('half');
         refreshCanvas();
         quiz.renderSetup();
@@ -413,6 +509,7 @@ window.Anatoma = window.Anatoma || {};
       if (appState.mode === 'quiz') {
         quiz.handleKeydown(e);
       } else if (e.key === 'Escape') {
+        hideMusclePopup();
         inspector.closeRefModal();
       }
     });

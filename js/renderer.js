@@ -211,33 +211,38 @@ window.Anatoma = window.Anatoma || {};
         const id = g.getAttribute('data-muscle-id');
         const side = g.getAttribute('data-side');
 
-        g.classList.remove('muscle-selected', 'muscle-stack-peer', 'muscle-quiz-target', 'muscle-hover');
+        g.classList.remove('muscle-selected', 'muscle-stack-peer', 'muscle-quiz-target', 'muscle-hover', 'muscle-disabled');
         g.style.pointerEvents = 'auto';
 
         if (isQuiz) {
+          g.classList.add('muscle-disabled');
           g.style.pointerEvents = 'none';
           if (quizMuscle && id === quizMuscle.id) {
             g.classList.add('muscle-quiz-target');
           }
         } else {
           if (state.layerMode === 'skeleton') {
+            g.classList.add('muscle-disabled');
             g.style.pointerEvents = 'none';
           } else if (state.layerMode === 'superficial' && side === 'right') {
+            g.classList.add('muscle-disabled');
             g.style.pointerEvents = 'none';
           } else if (state.layerMode === 'deep' && side === 'left') {
+            g.classList.add('muscle-disabled');
             g.style.pointerEvents = 'none';
           } else {
             labelIds.push(id);
           }
 
           if (selectedMuscle && id === selectedMuscle.id) {
+            g.classList.remove('muscle-disabled');
             g.classList.add('muscle-selected');
             g.style.pointerEvents = 'auto';
           } else if (activeStackId && stackSet && stackSet.has(id)) {
             g.classList.add('muscle-stack-peer');
           }
 
-          if (state.hoveredMuscleId && id === state.hoveredMuscleId && g.style.pointerEvents !== 'none') {
+          if (state.hoveredMuscleId && id === state.hoveredMuscleId && !g.classList.contains('muscle-disabled')) {
             g.classList.add('muscle-hover');
           }
         }

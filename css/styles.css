@@ -226,7 +226,13 @@ button {
   stroke: transparent;
   stroke-width: 1.5;
   stroke-linejoin: round;
+  pointer-events: all;
   transition: fill 150ms ease, stroke 150ms ease;
+}
+
+.muscle-group.muscle-disabled,
+.muscle-group.muscle-disabled .muscle-hit {
+  pointer-events: none;
 }
 
 .muscle-group.muscle-hover .muscle-hit {
@@ -270,6 +276,7 @@ button {
   fill: transparent;
   stroke: transparent;
   stroke-width: 2;
+  pointer-events: all;
   transition: fill 160ms ease, stroke 160ms ease;
 }
 

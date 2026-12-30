@@ -12,6 +12,7 @@ window.Anatoma = window.Anatoma || {};
     let animId = null;
     const pointers = new Map();
     let dragStart = null;
+    let downTarget = null;
     let pinchStart = null;
     let movedDuringGesture = false;
     let hadMultiTouch = false;
@@ -189,16 +190,17 @@ window.Anatoma = window.Anatoma || {};
     function onPointerDown(e) {
       if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
       cancelAnimation();
-      try { svgEl.setPointerCapture(e.pointerId); } catch (err) {}
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (pointers.size === 1) {
         dragStart = { x: e.clientX, y: e.clientY, tx: state.tx, ty: state.ty };
+        downTarget = e.target;
         movedDuringGesture = false;
         hadMultiTouch = false;
       } else if (pointers.size === 2) {
         hadMultiTouch = true;
         movedDuringGesture = true;
+        downTarget = null;
         const pts = Array.from(pointers.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
         const midX = (pts[0].x + pts[1].x) / 2;
@@ -220,7 +222,10 @@ window.Anatoma = window.Anatoma || {};
       if (pointers.size === 1 && dragStart && !hadMultiTouch) {
         const dxPx = e.clientX - dragStart.x;
         const dyPx = e.clientY - dragStart.y;
-        if (Math.hypot(dxPx, dyPx) > 7) movedDuringGesture = true;
+        if (!movedDuringGesture && Math.hypot(dxPx, dyPx) > 7) {
+          movedDuringGesture = true;
+          try { svgEl.setPointerCapture(e.pointerId); } catch (err) {}
+        }
         if (movedDuringGesture) {
           const m = getSvgMetrics();
           const c = clampTranslation(
@@ -253,15 +258,22 @@ window.Anatoma = window.Anatoma || {};
       const wasTap = pointers.size === 1 && !movedDuringGesture && !hadMultiTouch;
       const clientX = e.clientX;
       const clientY = e.clientY;
+      const tapTarget = (downTarget && downTarget !== svgEl)
+        ? downTarget
+        : (typeof document.elementFromPoint === 'function'
+            ? document.elementFromPoint(clientX, clientY)
+            : e.target);
       pointers.delete(e.pointerId);
       if (pointers.size === 0) {
         dragStart = null;
+        downTarget = null;
         pinchStart = null;
         if (wasTap && opts.onTap) {
-          opts.onTap(e.target, clientX, clientY);
+          opts.onTap(tapTarget, clientX, clientY);
         }
       } else if (pointers.size === 1) {
         pinchStart = null;
+        downTarget = null;
         const remaining = Array.from(pointers.values())[0];
         dragStart = { x: remaining.x, y: remaining.y, tx: state.tx, ty: state.ty };
       }
